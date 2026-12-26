@@ -13,7 +13,10 @@
 //   - an enum value that is unknown or UNSPECIFIED;
 //   - a missing message field or oneof, unless it is marked `optional`;
 //   - a `bytes` field of another length than its (rules.length);
-//   - more than (rules.max_bytes) in a value, or than (rules.max_count) values.
+//   - more than (rules.max_bytes) in a value, or than (rules.max_count) values;
+//   - nothing in a field that is (rules.not_empty);
+//   - a field that is there twice but not `repeated`, or two fields of one oneof. Protobuf libraries keep the last;
+//   - a `string` that is not UTF-8. Some libraries replace what is wrong.
 // proto3 does not send a number, bool, string or bytes that is zero or empty, so for those absent and zero are the
 // same. `optional` marks the ones where absence means something else.
 //
@@ -50,6 +53,7 @@ message HostMessage {
     PairReveal pair_reveal = 4;
     PairTrial pair_trial = 5;
     PairComplete pair_complete = 6;
+    AllPendingSent all_pending_sent = 7;
   }
 }
 
@@ -149,6 +153,9 @@ message Text {
 //   - preserved_environment: every name and value is shown, since argv may have only the name;
 //   - operation is OPERATION_UNKNOWN, or resolved_command is absent.
 //
+// If anything is over a limit, such as a 65th kept variable or a longer path, the request fails. The host never leaves it
+// out or shortens it. Only a Text can be shortened, and it says so.
+//
 // DRAFT: 10 to 16, the limits and the second and later warnings are not in the spec. They come from the findings of the
 // sudo prototype (AGT-362).
 //
@@ -225,20 +232,20 @@ enum Input {
 }
 
 message DeleteTargets {
-  repeated Target targets = 1;
+  repeated Target targets = 1 [(rules.not_empty) = true];
 }
 
 message CreateCollection {
-  string label = 1;
+  string label = 1 [(rules.not_empty) = true];
 }
 
 message RenameCollection {
-  string old_label = 1;
-  string new_label = 2;
+  string old_label = 1 [(rules.not_empty) = true];
+  string new_label = 2 [(rules.not_empty) = true];
 }
 
 message ReadSecrets {
-  repeated Target targets = 1;
+  repeated Target targets = 1 [(rules.not_empty) = true];
 }
 
 message WriteSecret {
@@ -272,8 +279,10 @@ message ConfirmPairing {}
 
 message Target {
   TargetKind kind = 1;
-  string collection = 2;
-  optional string label = 3;
+  // The label of the collection.
+  string collection = 2 [(rules.not_empty) = true];
+  // The label of the item. Absent for a collection, and for an item that has none: never sent empty.
+  optional string label = 3 [(rules.not_empty) = true];
   repeated Attribute attributes = 4;
 }
 
@@ -316,6 +325,11 @@ message Pending {
   // The phone checks it before it parses, shows or opens anything of the request.
   bytes host_signature = 6 [(rules.length) = 64];
 }
+
+// Host to phone, once on every connection, after a Pending for each request that was waiting for this phone when it
+// connected. Also if there was none. Whatever the phone still shows and was not sent has ended, and its notification goes
+// (spec 9.3). Requests that arrive later follow as further Pendings.
+message AllPendingSent {}
 
 // Host to every connected phone.
 message Settled {

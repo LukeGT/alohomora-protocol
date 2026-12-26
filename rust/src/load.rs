@@ -1,8 +1,12 @@
-use std::sync::LazyLock;
+use std::{collections::HashSet, sync::LazyLock};
 
-use prost::{DecodeError, Message, Name};
+use prost::{
+    encoding::{decode_key, decode_varint, skip_field, DecodeContext, WireType},
+    DecodeError, Message, Name,
+};
 use prost_reflect::{
-    DescriptorPool, DynamicMessage, ExtensionDescriptor, FieldDescriptor, Kind, OneofDescriptor, ReflectMessage, Value,
+    DescriptorPool, DynamicMessage, ExtensionDescriptor, FieldDescriptor, Kind, MessageDescriptor, OneofDescriptor,
+    ReflectMessage, Value,
 };
 
 pub const MAX_MESSAGE_BYTES: usize = 256 * 1024;
@@ -17,6 +21,11 @@ pub enum LoadError {
     /// The writer is newer than this side.
     #[error("{message} has the unknown field {number}")]
     UnknownField { message: String, number: u32 },
+    /// A field that is not repeated, or a oneof.
+    #[error("{0} is there more than once")]
+    Duplicate(String),
+    #[error("{0} is empty")]
+    Empty(String),
     #[error("{0} is missing")]
     Missing(String),
     /// If it is not zero, the writer is newer than this side.
@@ -38,7 +47,9 @@ pub fn load<M: Message + Name + Default>(bytes: &[u8]) -> Result<M, LoadError> {
         .get_message_by_name(&M::full_name())
         .expect("every generated type is in the schema it was generated from");
     // prost drops unknown fields silently, so they are looked for in a dynamic message, which keeps them.
-    check(&DynamicMessage::decode(descriptor, bytes)?)?;
+    let message = DynamicMessage::decode(descriptor.clone(), bytes)?;
+    check_once(bytes, &descriptor)?;
+    check(&message)?;
     Ok(M::decode(bytes)?)
 }
 
@@ -47,6 +58,7 @@ struct Schema {
     length: ExtensionDescriptor,
     max_bytes: ExtensionDescriptor,
     max_count: ExtensionDescriptor,
+    not_empty: ExtensionDescriptor,
 }
 
 static SCHEMA: LazyLock<Schema> = LazyLock::new(|| {
@@ -57,9 +69,39 @@ static SCHEMA: LazyLock<Schema> = LazyLock::new(|| {
         length: rule("alohomora.rules.length"),
         max_bytes: rule("alohomora.rules.max_bytes"),
         max_count: rule("alohomora.rules.max_count"),
+        not_empty: rule("alohomora.rules.not_empty"),
         pool,
     }
 });
+
+/// Looks at the bytes themselves, since every decoder keeps only the last of several values.
+fn check_once(mut bytes: &[u8], descriptor: &MessageDescriptor) -> Result<(), LoadError> {
+    let mut seen = HashSet::new();
+    while !bytes.is_empty() {
+        let (number, wire_type) = decode_key(&mut bytes)?;
+        let Some(field) = descriptor.get_field(number) else {
+            skip_field(wire_type, number, &mut bytes, DecodeContext::default())?;
+            continue;
+        };
+        let name = match field.containing_oneof() {
+            Some(oneof) => oneof.full_name().to_owned(),
+            None => field.full_name().to_owned(),
+        };
+        if !field.is_list() && !seen.insert(name.clone()) {
+            return Err(LoadError::Duplicate(name));
+        }
+        match (field.kind(), wire_type) {
+            (Kind::Message(child), WireType::LengthDelimited) => {
+                let length = decode_varint(&mut bytes)? as usize;
+                let (inside, rest) = bytes.split_at(length);
+                check_once(inside, &child)?;
+                bytes = rest;
+            }
+            _ => skip_field(wire_type, number, &mut bytes, DecodeContext::default())?,
+        }
+    }
+    Ok(())
+}
 
 fn check(message: &DynamicMessage) -> Result<(), LoadError> {
     let descriptor = message.descriptor();
@@ -95,7 +137,16 @@ fn check_field(message: &DynamicMessage, field: &FieldDescriptor) -> Result<(), 
     if matches!(field.kind(), Kind::Message(_)) && !field.is_list() && !message.has_field(field) {
         return Err(LoadError::Missing(field.full_name().to_owned()));
     }
-    match message.get_field(field).as_ref() {
+    let value = message.get_field(field);
+    let is_empty = match value.as_ref() {
+        Value::List(values) => values.is_empty(),
+        Value::String(text) => text.is_empty(),
+        _ => false,
+    };
+    if is_empty && field.options().has_extension(&SCHEMA.not_empty) {
+        return Err(LoadError::Empty(field.full_name().to_owned()));
+    }
+    match value.as_ref() {
         Value::List(values) => {
             check_limit(values.len(), field, &SCHEMA.max_count)?;
             values.iter().try_for_each(|value| check_value(value, field))

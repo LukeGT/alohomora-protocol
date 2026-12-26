@@ -14,4 +14,6 @@ extend google.protobuf.FieldOptions {
   uint32 max_bytes = 50002;
   // The most elements that a repeated field may have.
   uint32 max_count = 50003;
+  // A `string` field must not be empty, nor a repeated field have no elements. An `optional` one may still be absent.
+  bool not_empty = 50004;
 }

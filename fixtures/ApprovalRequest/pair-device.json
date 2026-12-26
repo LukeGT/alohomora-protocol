@@ -42,7 +42,8 @@
     "code": "888280",
     "replaces": "Old phone",
     "warnings": [
-      "The boot loader is unlocked"
+      "The boot loader is unlocked",
+      "The security patch is old"
     ]
   }
 }

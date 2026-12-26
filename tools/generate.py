@@ -222,6 +222,10 @@ def frame(message: bytes) -> bytes:
     return content + bytes(-len(content) % FRAME_STEP)
 
 
+def encode(message: Message) -> bytes:
+    return message.SerializeToString(deterministic=True)
+
+
 # ---- The parties ----
 
 HOST = p256_test_key("host key")
@@ -247,7 +251,7 @@ class Approval:
 
     @property
     def request_bytes(self) -> bytes:
-        return self.request.SerializeToString(deterministic=True)
+        return encode(self.request)
 
     @property
     def device_id(self) -> bytes:
@@ -390,7 +394,7 @@ REGISTRATION = pb.Registration(
     transport_chain=[b"transport leaf", b"transport root"],
     fingerprint_key_chain=[b"fingerprint leaf", b"fingerprint root"],
 )
-REGISTRATION_BYTES = REGISTRATION.SerializeToString(deterministic=True)
+REGISTRATION_BYTES = encode(REGISTRATION)
 PROOF_TEXT = b"".join(
     [b"alohomora pair proof", HOST_PIN, PHONE_PIN, COMMITMENT, PHONE_NONCE, sha256(REGISTRATION_BYTES)]
 )
@@ -465,10 +469,10 @@ APPROVALS = [
             device_id=sha256(spki(FINGERPRINT["rsa3072"])),
             code=CODE,
             replaces="Old phone",
-            warnings=["The boot loader is unlocked"],
+            warnings=["The boot loader is unlocked", "The security patch is old"],
         ),
     ),
-    approval("rotate-master", rotate_master=pb.RotateMaster(removed_devices=["Old phone"])),
+    approval("rotate-master", rotate_master=pb.RotateMaster(removed_devices=["Old phone", "Older phone"])),
     approval("rekey-host", rekey_host=pb.RekeyHost()),
     CONFIRM_PAIRING,
 ]
@@ -495,6 +499,7 @@ def fixtures() -> Iterator[tuple[str, Message]]:
     yield "pending-release", pb.HostMessage(pending=READ.pending(remind=True))
     for name, value in pb.Outcome.items()[1:]:
         yield f"settled-{name.lower()}", settled(value)
+    yield "all-pending-sent", pb.HostMessage(all_pending_sent=pb.AllPendingSent())
     yield "pair-commit", pb.HostMessage(pair_commit=pb.PairCommit(commitment=COMMITMENT))
     yield (
         "pair-reveal",
@@ -562,12 +567,16 @@ def broken(message: Message) -> Iterator[tuple[str, str, Message]]:
             merged = type(message)(**{name: [getattr(message, name)[0]] * max_count})
             yield f"with more than {max_count} {name}", "OVER_LIMIT", changed(lambda m, x=merged: m.MergeFrom(x))
         if field.is_repeated:
+            if field.GetOptions().Extensions[rules.not_empty]:
+                yield f"without {name}", "EMPTY", changed(lambda m, name=name: m.ClearField(name))
             continue
         if field.type == FieldDescriptor.TYPE_MESSAGE and not field.containing_oneof:
             yield f"without {name}", "MISSING", changed(lambda m, name=name: m.ClearField(name))
         if field.type == FieldDescriptor.TYPE_ENUM:
             yield f"without {name}", "ENUM", changed(lambda m, name=name: m.ClearField(name))
             yield f"with unknown {name}", "ENUM", changed(lambda m, name=name: setattr(m, name, 99))
+        if field.GetOptions().Extensions[rules.not_empty]:
+            yield f"with empty {name}", "EMPTY", changed(lambda m, name=name: setattr(m, name, ""))
         lengths = field.GetOptions().Extensions[rules.length]
         if lengths and (not field.containing_oneof or message.HasField(name)):
             for wrong in sorted({0, *(n + d for n in lengths for d in (-1, 1))}):
@@ -583,7 +592,11 @@ def refused_messages(all_fixtures: list[tuple[str, Message]]) -> Iterator[dict[s
     seen: set[str] = set()
     for _, root in all_fixtures:
         for path, part in messages_in(root):
-            for what, reason, replacement in broken(part):
+            cases = [
+                *((what, reason, encode(replace(root, part, whole))) for what, reason, whole in broken(part)),
+                *((what, reason, encode_with(root, part, *how)) for what, reason, *how in broken_bytes(part)),
+            ]
+            for what, reason, encoded in cases:
                 name = f"{path} {what}"
                 if name in seen:
                     continue
@@ -591,7 +604,7 @@ def refused_messages(all_fixtures: list[tuple[str, Message]]) -> Iterator[dict[s
                 yield {
                     "name": name,
                     "type": root.DESCRIPTOR.name,
-                    "compressed": deflate(replace(root, part, replacement).SerializeToString(deterministic=True)).hex(),
+                    "compressed": deflate(encoded).hex(),
                     "reason": reason,
                 }
     yield {
@@ -613,6 +626,57 @@ def replace(root: Message, part: Message, replacement: Message) -> Message:
     result.CopyFrom(root)
     part.CopyFrom(original)
     return result
+
+
+def varint(value: int) -> bytes:
+    return (bytes([value & 0x7F | 0x80]) + varint(value >> 7)) if value > 0x7F else bytes([value])
+
+
+def length_delimited(number: int, value: bytes) -> bytes:
+    return varint(number << 3 | 2) + varint(len(value)) + value
+
+
+def only(message: Message, name: str) -> bytes:
+    """One field of the message, serialised by itself."""
+    copy = type(message)()
+    copy.CopyFrom(message)
+    for field, _ in message.ListFields():
+        if field.name != name:
+            copy.ClearField(field.name)
+    return encode(copy)
+
+
+def encode_with(message: Message, part: Message, extra: bytes, leave_out: str | None) -> bytes:
+    """The message with extra bytes in the part, and one field left out of the part: what no library would write."""
+    encoded = b""
+    for field, value in message.ListFields():
+        if message is part and field.name == leave_out:
+            continue
+        if field.type == FieldDescriptor.TYPE_MESSAGE:
+            for child in value if field.is_repeated else [value]:
+                encoded += length_delimited(field.number, encode_with(child, part, extra, leave_out))
+        else:
+            encoded += only(message, field.name)
+    return encoded + (extra if message is part else b"")
+
+
+def broken_bytes(message: Message) -> Iterator[tuple[str, str, bytes, str | None]]:
+    """As broken, for what a message object cannot hold: the extra bytes, and the field that they stand in for."""
+    group = varint(2047 << 3 | 3) + varint(2047 << 3 | 4)
+    yield "with unknown group", "UNKNOWN_FIELD", group, None
+    for field, _ in message.ListFields():
+        if not field.is_repeated:
+            yield f"with {field.name} twice", "DUPLICATE", only(message, field.name), None
+    for field in message.DESCRIPTOR.fields:
+        if field.type == FieldDescriptor.TYPE_STRING:
+            # The start of a character of four bytes. Its replacement has three too, so the length does not show it.
+            cut = length_delimited(field.number, b"\xf0\x9f\x98")
+            yield f"with {field.name} not UTF-8", "MALFORMED", cut, field.name
+    for oneof in message.DESCRIPTOR.oneofs:
+        if (first := message.WhichOneof(oneof.name)) and not oneof.name.startswith("_"):
+            names = [field.name for field in oneof.fields]
+            second = oneof.fields[(names.index(first) + 1) % len(names)]
+            yield f"with {first} and {second.name}", "DUPLICATE", length_delimited(second.number, b""), None
 
 
 # ---- Vectors ----
@@ -689,7 +753,7 @@ def refused_signatures() -> Iterator[dict[str, str]]:
     other_key = pb.ApprovalRequest()
     other_key.CopyFrom(SUDO.request)
     other_key.answer_key = READ.request.answer_key
-    other_hash = request_hash(HOST_PIN, SUDO.device_id, other_key.SerializeToString(deterministic=True))
+    other_hash = request_hash(HOST_PIN, SUDO.device_id, encode(other_key))
     text_ = signed_text(SUDO.hash, SUDO.opens)
     yield case("another answer_key", other_hash, SUDO.opens, SUDO.signature)
     yield case("another opens", SUDO.hash, READ.opens, SUDO.signature)
@@ -751,7 +815,7 @@ def frame_vectors() -> dict[str, object]:
 
 
 def pairing_vector() -> dict[str, str]:
-    offer = OFFER.SerializeToString(deterministic=True)
+    offer = encode(OFFER)
     fragment = base64.urlsafe_b64encode(offer).rstrip(b"=").decode()
     return {
         "offer": offer.hex(),
@@ -782,17 +846,18 @@ def check_rfc9180() -> None:
 
 
 def check_coverage(all_fixtures: list[tuple[str, Message]]) -> None:
-    """Every field and enum value of the schema has to be in some fixture."""
+    """Every field and enum value of the schema has to be in some fixture, and every repeated field twice in one."""
     used = {
         (part.DESCRIPTOR.name, field.name)
         for _, root in all_fixtures
         for _, part in messages_in(root)
-        for field, _ in part.ListFields()
+        for field, value in part.ListFields()
+        if not field.is_repeated or len(value) > 1
     }
     for name, descriptor in pb.DESCRIPTOR.message_types_by_name.items():
         for field in descriptor.fields:
             if (name, field.name) not in used:
-                sys.exit(f"No fixture sets {name}.{field.name}")
+                sys.exit(f"No fixture has enough of {name}.{field.name}")
     values = {
         (field.enum_type.name, getattr(part, field.name))
         for _, root in all_fixtures
@@ -822,7 +887,7 @@ def main() -> None:
         directory = ROOT / "fixtures" / message.DESCRIPTOR.name
         directory.mkdir(exist_ok=True)
         write_json(directory / f"{name}.json", json_format.MessageToDict(message))
-        (directory / f"{name}.binpb").write_bytes(message.SerializeToString(deterministic=True))
+        (directory / f"{name}.binpb").write_bytes(encode(message))
 
     vectors = ROOT / "vectors"
     write_json(vectors / "keys.json", key_vectors())

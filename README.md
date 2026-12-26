@@ -61,7 +61,12 @@ val message = loadHostMessage(bytes)
 ```
 
 Always read through these functions.
-`prost` drops unknown fields silently and Wire keeps them silently, so decoding directly hides what the user should have been told.
+Decoding directly hides what the user should have been told:
+
+- `prost` drops unknown fields, and Wire keeps them without a word.
+- Both keep only the last value if a field is there twice.
+- Wire turns text that is not UTF-8 into replacement characters, and drops groups, an old kind of field.
+  [`Shape.kt`](kotlin/src/main/kotlin/com/alohomora/protocol/Shape.kt) therefore looks at the bytes themselves, before the other rules are checked.
 
 ## Changing a message
 
@@ -79,10 +84,10 @@ Hosts and phones are updated at different times, so once the schema is frozen:
    Older writers leave the new field out, so the load functions have to accept that.
    A new message field or enum therefore needs `optional` at first.
 4. **Nothing secret goes into `ApprovalRequest`**, because it is compressed.
-5. Add the rule to the schema as an option where one exists, and to [`Load.kt`](kotlin/src/main/kotlin/com/alohomora/protocol/Load.kt) by hand.
+5. Add the rule to the schema as an option where one exists, and to [`Load.kt`](kotlin/src/main/kotlin/com/alohomora/protocol/Load.kt) and `Shape.kt` by hand.
    The Rust loader reads the options itself.
 6. Add the field to a fixture in `tools/generate.py`, which refuses to run while any field or enum value is in none.
-   It also breaks every rule of the schema once, on every path in the fixtures, so a check that `Load.kt` lacks fails its tests.
+   It also breaks every rule of the schema once, on every path in the fixtures, so a check that the Kotlin loader lacks fails its tests.
 7. Run the generator and the tests, and review the changes to `fixtures/` and `vectors/`.
    **A change to an existing file there is a change that breaks older peers.**
 

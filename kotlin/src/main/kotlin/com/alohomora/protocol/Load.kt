@@ -22,6 +22,10 @@ enum class RefusalReason {
     ENUM,
     LENGTH,
     OVER_LIMIT,
+
+    /** A field that is not repeated, or a oneof, is there more than once. */
+    DUPLICATE,
+    EMPTY,
 }
 
 /** A message was refused. [where] names a message type or field, never a value. */
@@ -34,19 +38,23 @@ class RefusedMessageException(
 // These read a received message by the rules at the top of schema/alohomora.proto. There is one for each message that
 // arrives as bytes of its own.
 
-fun loadHostMessage(bytes: ByteString): HostMessage = load(HostMessage.ADAPTER, bytes, HostMessage::check)
+fun loadHostMessage(bytes: ByteString): HostMessage = load(HostMessage.ADAPTER, HOST_MESSAGE, bytes, HostMessage::check)
 
-fun loadPhoneMessage(bytes: ByteString): PhoneMessage = load(PhoneMessage.ADAPTER, bytes, PhoneMessage::check)
+fun loadPhoneMessage(bytes: ByteString): PhoneMessage =
+    load(PhoneMessage.ADAPTER, PHONE_MESSAGE, bytes, PhoneMessage::check)
 
 fun loadApprovalRequest(bytes: ByteString): ApprovalRequest =
-    load(ApprovalRequest.ADAPTER, bytes, ApprovalRequest::check)
+    load(ApprovalRequest.ADAPTER, APPROVAL_REQUEST, bytes, ApprovalRequest::check)
 
-fun loadRegistration(bytes: ByteString): Registration = load(Registration.ADAPTER, bytes, Registration::check)
+fun loadRegistration(bytes: ByteString): Registration =
+    load(Registration.ADAPTER, REGISTRATION, bytes, Registration::check)
 
-fun loadPairingOffer(bytes: ByteString): PairingOffer = load(PairingOffer.ADAPTER, bytes, PairingOffer::check)
+fun loadPairingOffer(bytes: ByteString): PairingOffer =
+    load(PairingOffer.ADAPTER, PAIRING_OFFER, bytes, PairingOffer::check)
 
 private fun <M : Message<M, *>> load(
     adapter: ProtoAdapter<M>,
+    shape: Shape,
     bytes: ByteString,
     check: M.() -> Unit,
 ): M {
@@ -58,13 +66,14 @@ private fun <M : Message<M, *>> load(
         } catch (e: IOException) {
             throw RefusedMessageException(RefusalReason.MALFORMED, type, e)
         }
+    shape.check(bytes, type)
     message.check()
     return message
 }
 
 // ---- The rules ----
 
-private fun refuse(
+internal fun refuse(
     reason: RefusalReason,
     where: String,
 ): Nothing = throw RefusedMessageException(reason, where)
@@ -103,6 +112,20 @@ private fun atMost(
     if (actual > limit) refuse(RefusalReason.OVER_LIMIT, field)
 }
 
+private fun notEmpty(
+    value: String?,
+    field: String,
+) {
+    if (value == "") refuse(RefusalReason.EMPTY, field)
+}
+
+private fun notEmpty(
+    value: List<*>,
+    field: String,
+) {
+    if (value.isEmpty()) refuse(RefusalReason.EMPTY, field)
+}
+
 private fun path(
     value: ByteString?,
     field: String,
@@ -115,13 +138,15 @@ private fun name(
 
 private fun HostMessage.check() {
     knownFieldsOnly()
-    required(pending ?: settled ?: pair_commit ?: pair_reveal ?: pair_trial ?: pair_complete, "HostMessage.body")
+    val pairing = pair_commit ?: pair_reveal ?: pair_trial ?: pair_complete
+    required(pending ?: settled ?: all_pending_sent ?: pairing, "HostMessage.body")
     pending?.check()
     settled?.check()
     pair_commit?.check()
     pair_reveal?.check()
     pair_trial?.check()
     pair_complete?.knownFieldsOnly()
+    all_pending_sent?.knownFieldsOnly()
 }
 
 private fun PhoneMessage.check() {
@@ -144,8 +169,8 @@ private fun ApprovalRequest.check() {
     required(decision ?: release, "ApprovalRequest.action")
     sudo?.check()
     delete?.check()
-    create_collection?.knownFieldsOnly()
-    rename_collection?.knownFieldsOnly()
+    create_collection?.check()
+    rename_collection?.check()
     read?.check()
     write?.check()
     change_metadata?.check()
@@ -200,13 +225,26 @@ private fun Sudo.check() {
     input_writers.forEach { it.check() }
 }
 
+private fun CreateCollection.check() {
+    knownFieldsOnly()
+    notEmpty(label, "CreateCollection.label")
+}
+
+private fun RenameCollection.check() {
+    knownFieldsOnly()
+    notEmpty(old_label, "RenameCollection.old_label")
+    notEmpty(new_label, "RenameCollection.new_label")
+}
+
 private fun DeleteTargets.check() {
     knownFieldsOnly()
+    notEmpty(targets, "DeleteTargets.targets")
     targets.forEach { it.check() }
 }
 
 private fun ReadSecrets.check() {
     knownFieldsOnly()
+    notEmpty(targets, "ReadSecrets.targets")
     targets.forEach { it.check() }
 }
 
@@ -229,6 +267,8 @@ private fun PairDevice.check() {
 private fun Target.check() {
     specified(kind, TargetKind.TARGET_KIND_UNSPECIFIED, "Target.kind")
     knownFieldsOnly()
+    notEmpty(collection, "Target.collection")
+    notEmpty(label, "Target.label")
     attributes.forEach { it.knownFieldsOnly() }
 }
 

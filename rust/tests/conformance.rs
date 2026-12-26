@@ -176,6 +176,8 @@ enum Reason {
     Enum,
     Length,
     OverLimit,
+    Duplicate,
+    Empty,
 }
 
 #[derive(Deserialize)]
@@ -408,6 +410,8 @@ fn every_broken_rule_is_refused_for_its_reason() {
                 | (Reason::Enum, LoadError::Enum { .. })
                 | (Reason::Length, LoadError::Length { .. })
                 | (Reason::OverLimit, LoadError::OverLimit { .. })
+                | (Reason::Duplicate, LoadError::Duplicate(_))
+                | (Reason::Empty, LoadError::Empty(_))
         );
         assert!(as_expected, "{}: {error}", case.name);
     }
