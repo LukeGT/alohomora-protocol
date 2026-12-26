@@ -1,0 +1,221 @@
+{
+  "opened": [
+    {
+      "name": "sealed_master for a decision",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opened": "01f1c6f9010dbb909f1aa104c2c4e0572295e94adc1160dc43c064be4b1cbd1874a499372d23cdb6c48bb61b5d1ec5fa47bfc5706349f05b696dce4d9b"
+    },
+    {
+      "name": "challenge for a release",
+      "expectedKind": "RELEASE",
+      "requestHash": "de30ac49d279cc00ad051106e3aaab307d3eeac662378ac664a2ebd4fac57c6c",
+      "opened": "02de0a58a5d47ec9370d5af2d5dbf6c73c19ad7ec7d72e8e5b517bfba2b4e875670765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465"
+    },
+    {
+      "name": "challenge of another request",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opened": "0281bc356b46774879eb1f648d35dc58e7b2f9cc132674497c0f38ea23bd3c137fb2d7ff8d84face039f48da0e1b3236b004d347a15b5f741d6a80b595fd6a7194"
+    },
+    {
+      "name": "challenge with one bit of the hash changed",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opened": "02de0a58a5d47ec9370d5af2d5dbf6c73c19ad7ec7d72e8e5b517bfba2b4e875670765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476464"
+    },
+    {
+      "name": "sudo with first byte 0",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opened": "00de0a58a5d47ec9370d5af2d5dbf6c73c19ad7ec7d72e8e5b517bfba2b4e875670765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465"
+    },
+    {
+      "name": "sudo with first byte 3",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opened": "03de0a58a5d47ec9370d5af2d5dbf6c73c19ad7ec7d72e8e5b517bfba2b4e875670765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465"
+    },
+    {
+      "name": "sudo with first byte 255",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opened": "ffde0a58a5d47ec9370d5af2d5dbf6c73c19ad7ec7d72e8e5b517bfba2b4e875670765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465"
+    },
+    {
+      "name": "sudo with first byte 1",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opened": "01de0a58a5d47ec9370d5af2d5dbf6c73c19ad7ec7d72e8e5b517bfba2b4e875670765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465"
+    },
+    {
+      "name": "sudo empty",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opened": ""
+    },
+    {
+      "name": "sudo one byte short",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opened": "02de0a58a5d47ec9370d5af2d5dbf6c73c19ad7ec7d72e8e5b517bfba2b4e875670765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d21684764"
+    },
+    {
+      "name": "sudo one byte long",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opened": "02de0a58a5d47ec9370d5af2d5dbf6c73c19ad7ec7d72e8e5b517bfba2b4e875670765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d216847646500"
+    },
+    {
+      "name": "read with first byte 0",
+      "expectedKind": "RELEASE",
+      "requestHash": "de30ac49d279cc00ad051106e3aaab307d3eeac662378ac664a2ebd4fac57c6c",
+      "opened": "00f1c6f9010dbb909f1aa104c2c4e0572295e94adc1160dc43c064be4b1cbd1874a499372d23cdb6c48bb61b5d1ec5fa47bfc5706349f05b696dce4d9b"
+    },
+    {
+      "name": "read with first byte 3",
+      "expectedKind": "RELEASE",
+      "requestHash": "de30ac49d279cc00ad051106e3aaab307d3eeac662378ac664a2ebd4fac57c6c",
+      "opened": "03f1c6f9010dbb909f1aa104c2c4e0572295e94adc1160dc43c064be4b1cbd1874a499372d23cdb6c48bb61b5d1ec5fa47bfc5706349f05b696dce4d9b"
+    },
+    {
+      "name": "read with first byte 255",
+      "expectedKind": "RELEASE",
+      "requestHash": "de30ac49d279cc00ad051106e3aaab307d3eeac662378ac664a2ebd4fac57c6c",
+      "opened": "fff1c6f9010dbb909f1aa104c2c4e0572295e94adc1160dc43c064be4b1cbd1874a499372d23cdb6c48bb61b5d1ec5fa47bfc5706349f05b696dce4d9b"
+    },
+    {
+      "name": "read with first byte 2",
+      "expectedKind": "RELEASE",
+      "requestHash": "de30ac49d279cc00ad051106e3aaab307d3eeac662378ac664a2ebd4fac57c6c",
+      "opened": "02f1c6f9010dbb909f1aa104c2c4e0572295e94adc1160dc43c064be4b1cbd1874a499372d23cdb6c48bb61b5d1ec5fa47bfc5706349f05b696dce4d9b"
+    },
+    {
+      "name": "read empty",
+      "expectedKind": "RELEASE",
+      "requestHash": "de30ac49d279cc00ad051106e3aaab307d3eeac662378ac664a2ebd4fac57c6c",
+      "opened": ""
+    },
+    {
+      "name": "read one byte short",
+      "expectedKind": "RELEASE",
+      "requestHash": "de30ac49d279cc00ad051106e3aaab307d3eeac662378ac664a2ebd4fac57c6c",
+      "opened": "01f1c6f9010dbb909f1aa104c2c4e0572295e94adc1160dc43c064be4b1cbd1874a499372d23cdb6c48bb61b5d1ec5fa47bfc5706349f05b696dce4d"
+    },
+    {
+      "name": "read one byte long",
+      "expectedKind": "RELEASE",
+      "requestHash": "de30ac49d279cc00ad051106e3aaab307d3eeac662378ac664a2ebd4fac57c6c",
+      "opened": "01f1c6f9010dbb909f1aa104c2c4e0572295e94adc1160dc43c064be4b1cbd1874a499372d23cdb6c48bb61b5d1ec5fa47bfc5706349f05b696dce4d9b00"
+    }
+  ],
+  "oaep": [
+    {
+      "name": "MGF1 with SHA-256, rsa2048",
+      "fingerprintKey": "rsa2048",
+      "opens": "4adc2253cc8a64c681b35d784b04d895d410c8bff75bfa5e8bffecfb009c042f8035cb06385fd505e837b444278c8674525e2f0f2997cf69e178f8b10751ab88366ba8b358c323e78bf7ea0b5783f48f611a83814c4433c8dc97643fa6f0c97c78731c31f4fd6b8a3e01efc2e7ed966e2ea27d0e334bcadfd9eb74aa5090230d2b8d8f380f9f28f7685459f5b135ae2462f33ad4fce5fb7ad33911c184208a9820ad038cd59d768b81ffb0b528f0cb91043b5e72b45708030a68cead92812502af6ab2d3f6637817f463367f37bb68af28090dece231dfc0151241c644543b9a488ff8452cfaa7bdb674728452aa8e192e1bd0859551cea24ad3ff3efc638830"
+    },
+    {
+      "name": "MGF1 with SHA-256, rsa3072",
+      "fingerprintKey": "rsa3072",
+      "opens": "c3347fe1299de9d214b9e0f93265adb6b3f554284d319935ab5dd12ac9fbf42397b6ccc1111d5319cc0098ede30eb5b1b5caec95e321e914d894c2c562e28ed26544d6520229febca7b533e084d60cd7732859df8408a90d499c800e7660360872cd167a0665bc6d3c5181d8406e71bed6a23ea52e3d24821a54d3a2ac420ea2b3d116b46e14cf3d0c80f3e2a1cbbd73eadf6e95ec25019973b99a265b39d39402f0d8f8883e3a2b5cf478eb5f9ad60193cf13ede1c5370d5b1a225fc2c46f413f5ddd24fbdcd0c1f5e564e9a0e2d8b222d36e58953d28dc9ef6f404167b6f25b87e7de9e265b165655ba481b6752884f1938890fb2db36ac97acaf7fec22a0d2d0b68cc92c92a1ad041b1c799761b8ddbff373d7e0118d78c1db91cd17a323fdd82be28bf1d3529073c7ff958fcd5568e50cd22f404f2b1824db436942941cf5072c91141bac6e141532ca01242f4d9834f40a8f6b1b1683ac8f4806ff1baf77100e5ba23f83e1aa8c2cdb2afde8993dae657e45a7664c9c9091d43b460fa09"
+    }
+  ],
+  "signatures": [
+    {
+      "name": "another answer_key",
+      "requestHash": "9ae0bded419033e28edd8044e833fc58fac7ef31918f98266cb1dcb8d0be30d0",
+      "opens": "406737e9aab6b04cda568459e2a1f17fe7d0fce15fe8fceef2feebf603173366e1a6abc1a42e4616d0bbda1fe7ca2dab9e4fb07415d4bcfff5361eef9a214e179420f08282f0ad1f6f24ed984d0615681b6903d9c1f4e0fa11a1ac5a748197b179bfaf27bc828535b96b5ad87c35bc2b3ab6c15db0a830b0a9858155b6392ea61faecc98d2c9ee37db978b927bd7e53f3f5f0110feef930750bcbe9bb85b9133fe3e96e987e7a6c549ff8315bad0d0c26ee9eff86faa14a15d2ca55adb6f9836feaf7fb73ff9bd214cd6867a44f8fc113ba956cac2f95896bc51a07115400463ef5a21a4d2fe27113ee32f23a1f1f8200a7dd83e26428c76e7317ad07254516a",
+      "hostSignature": "9e7dc953936a11771dcf55e498b25e4d1b2682260b147e9fa0c2785cfcf1504e583c331dbac4c8b93b27ba2872554f8e809e0233b5b5166e1fd15a1b1e39e36f"
+    },
+    {
+      "name": "another opens",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opens": "837c22efb42bff87297bf4a0eba77e266413da1e54b2a722e5b46f12957a2d99325d867105eea20d3bbaec9febc1ebfd18358a91dcc4df7a81407125eb25232c0f7bbbf508a3ec31b9f8870061cee8e5e26d6c9ecc0e9a01e609a8df9542ae7a61b2eddf0df019ca909bbd1a214f55003ea26c8c93ddaa5e80815cdfa5db1acaae2b01eac27dedf76443829cf264d67486a58169cf37d44eb7e4a15bdfae0503ea11168deaa931652c3a13439eb03bcf2d8660eb8ed569e51ec055e330715d5466cc5c3e2d2a0fa599185864af75dfe2075682647145e85ad1defc626c73e6daba6e4209324a21ace2ac47d53c8122ae63c88e4ea06b57da8a7cc780c5da9d1c",
+      "hostSignature": "9e7dc953936a11771dcf55e498b25e4d1b2682260b147e9fa0c2785cfcf1504e583c331dbac4c8b93b27ba2872554f8e809e0233b5b5166e1fd15a1b1e39e36f"
+    },
+    {
+      "name": "one bit changed",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opens": "406737e9aab6b04cda568459e2a1f17fe7d0fce15fe8fceef2feebf603173366e1a6abc1a42e4616d0bbda1fe7ca2dab9e4fb07415d4bcfff5361eef9a214e179420f08282f0ad1f6f24ed984d0615681b6903d9c1f4e0fa11a1ac5a748197b179bfaf27bc828535b96b5ad87c35bc2b3ab6c15db0a830b0a9858155b6392ea61faecc98d2c9ee37db978b927bd7e53f3f5f0110feef930750bcbe9bb85b9133fe3e96e987e7a6c549ff8315bad0d0c26ee9eff86faa14a15d2ca55adb6f9836feaf7fb73ff9bd214cd6867a44f8fc113ba956cac2f95896bc51a07115400463ef5a21a4d2fe27113ee32f23a1f1f8200a7dd83e26428c76e7317ad07254516a",
+      "hostSignature": "9e7dc953936a11771dcf55e498b25e4d1b2682260b147e9fa0c2785cfcf1504e583c331dbac4c8b93b27ba2872554f8e809e0233b5b5166e1fd15a1b1e39e36e"
+    },
+    {
+      "name": "signed by another key",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opens": "406737e9aab6b04cda568459e2a1f17fe7d0fce15fe8fceef2feebf603173366e1a6abc1a42e4616d0bbda1fe7ca2dab9e4fb07415d4bcfff5361eef9a214e179420f08282f0ad1f6f24ed984d0615681b6903d9c1f4e0fa11a1ac5a748197b179bfaf27bc828535b96b5ad87c35bc2b3ab6c15db0a830b0a9858155b6392ea61faecc98d2c9ee37db978b927bd7e53f3f5f0110feef930750bcbe9bb85b9133fe3e96e987e7a6c549ff8315bad0d0c26ee9eff86faa14a15d2ca55adb6f9836feaf7fb73ff9bd214cd6867a44f8fc113ba956cac2f95896bc51a07115400463ef5a21a4d2fe27113ee32f23a1f1f8200a7dd83e26428c76e7317ad07254516a",
+      "hostSignature": "31e4b362ca98d968d6d26c76a0ca6d22dbd6ea5315e1469c7d3f13ae92bd698a66196ac878adee3da647d25713a8f986858d4387699248fa84dd761ee25fffa8"
+    },
+    {
+      "name": "signed without the label",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "opens": "406737e9aab6b04cda568459e2a1f17fe7d0fce15fe8fceef2feebf603173366e1a6abc1a42e4616d0bbda1fe7ca2dab9e4fb07415d4bcfff5361eef9a214e179420f08282f0ad1f6f24ed984d0615681b6903d9c1f4e0fa11a1ac5a748197b179bfaf27bc828535b96b5ad87c35bc2b3ab6c15db0a830b0a9858155b6392ea61faecc98d2c9ee37db978b927bd7e53f3f5f0110feef930750bcbe9bb85b9133fe3e96e987e7a6c549ff8315bad0d0c26ee9eff86faa14a15d2ca55adb6f9836feaf7fb73ff9bd214cd6867a44f8fc113ba956cac2f95896bc51a07115400463ef5a21a4d2fe27113ee32f23a1f1f8200a7dd83e26428c76e7317ad07254516a",
+      "hostSignature": "92721cab6edde54863201634bf4d3edaa0ebfeea664e0dbfef6e6f6a2612d95a4d90f931e8975986b745ae0b9b7c817f13064f252ff01f3c2c52b8e9cd3c6736"
+    }
+  ],
+  "approvals": [
+    {
+      "name": "inner_blob for a decision",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "answerPrivateKey": "21934ab4d93a24a9c5d3e484d2030f904cfb66f68739c416a4062a99ea9af9fb",
+      "sealedApproval": "67f3064fa6c9b37e3f57c5efdadf28dd21672bf6d2d1c64fc124b66d5d4ccd0b015656c2aeda83b532f0e89e610729847e386de3653ea069d775c7c95023259c067e73f18c1412c415ccd159a29b57ab7b88983a4b9f236426729b6521f714fbb7a58b2dc2edd45eafce47709e"
+    },
+    {
+      "name": "nonce for a release",
+      "expectedKind": "RELEASE",
+      "requestHash": "de30ac49d279cc00ad051106e3aaab307d3eeac662378ac664a2ebd4fac57c6c",
+      "answerPrivateKey": "57355bab07d0f9c2adb2982171665f41daeb355e224973bebd051c07ba16ff15",
+      "sealedApproval": "ecc401a68ce8f9477ad351f83a4010c4b110f0ac1809cc4c35762937b3c10c2187ec882457ff10c708a84d91c24c6a4ec2a38f7d3c6a61fd8b3234217b5a188b63d921301d411885e336c4579de0b965c9"
+    },
+    {
+      "name": "sealed to another request's key",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "answerPrivateKey": "21934ab4d93a24a9c5d3e484d2030f904cfb66f68739c416a4062a99ea9af9fb",
+      "sealedApproval": "be1d6cd08748fa8647d105fe70637b4b0113967622fd45573db5c8073c95d379cbf966ffbd0d950a91784b2110fb7c7e519c4d8e3cff76782bf851fe7717f77b9e6cb6ff4443b84f6e9420a577a4485aab"
+    },
+    {
+      "name": "sealed with another request's hash",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "answerPrivateKey": "21934ab4d93a24a9c5d3e484d2030f904cfb66f68739c416a4062a99ea9af9fb",
+      "sealedApproval": "67f3064fa6c9b37e3f57c5efdadf28dd21672bf6d2d1c64fc124b66d5d4ccd0bdc08a8fca7b1240bc6cd600a584215915e27dcc54b1e6eedc10d16372bbd2a00541f04d73ab683f29c842aeb8e289ed981"
+    },
+    {
+      "name": "nonce with the wrong first byte",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "answerPrivateKey": "21934ab4d93a24a9c5d3e484d2030f904cfb66f68739c416a4062a99ea9af9fb",
+      "sealedApproval": "67f3064fa6c9b37e3f57c5efdadf28dd21672bf6d2d1c64fc124b66d5d4ccd0b01799a630a0346ec9ae7136876183f1460b429d77ef8ee3bcfe4d88cb98b70f11518901731ff1bce517136eeeac59043e6"
+    },
+    {
+      "name": "inner_blob with the wrong first byte",
+      "expectedKind": "RELEASE",
+      "requestHash": "de30ac49d279cc00ad051106e3aaab307d3eeac662378ac664a2ebd4fac57c6c",
+      "answerPrivateKey": "57355bab07d0f9c2adb2982171665f41daeb355e224973bebd051c07ba16ff15",
+      "sealedApproval": "ecc401a68ce8f9477ad351f83a4010c4b110f0ac1809cc4c35762937b3c10c2187c34485f326d59ea0bfb667d5537cdedc2fcb4927ac2faf93a32b6492f24de670d3b05a418b26f25dc9b75dfbd858460a5b01fdce2e65b83a5aa981033fb9121acc07f85c6ed3acb1033b61e7"
+    },
+    {
+      "name": "nonce one byte short",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "answerPrivateKey": "21934ab4d93a24a9c5d3e484d2030f904cfb66f68739c416a4062a99ea9af9fb",
+      "sealedApproval": "67f3064fa6c9b37e3f57c5efdadf28dd21672bf6d2d1c64fc124b66d5d4ccd0b02799a630a0346ec9ae7136876183f1460b429d77ef8ee3bcfe4d88cb98b70f1f2d1371669e431dd7b86ad37508423d3"
+    },
+    {
+      "name": "inner_blob one byte long",
+      "expectedKind": "RELEASE",
+      "requestHash": "de30ac49d279cc00ad051106e3aaab307d3eeac662378ac664a2ebd4fac57c6c",
+      "answerPrivateKey": "57355bab07d0f9c2adb2982171665f41daeb355e224973bebd051c07ba16ff15",
+      "sealedApproval": "ecc401a68ce8f9477ad351f83a4010c4b110f0ac1809cc4c35762937b3c10c2184c34485f326d59ea0bfb667d5537cdedc2fcb4927ac2faf93a32b6492f24de670d3b05a418b26f25dc9b75dfbd858460a5b01fdce2e65b83a5aa981032d8e862f2e72eea518c71dbd2f6b235c89"
+    },
+    {
+      "name": "one bit changed",
+      "expectedKind": "DECISION",
+      "requestHash": "0765947c3b8fc40e3fe88b6d2b979352288c6b5e4647a48cb6489d2168476465",
+      "answerPrivateKey": "21934ab4d93a24a9c5d3e484d2030f904cfb66f68739c416a4062a99ea9af9fb",
+      "sealedApproval": "67f3064fa6c9b37e3f57c5efdadf28dd21672bf6d2d1c64fc124b66d5d4ccd0b02799a630a0346ec9ae7136876183f1460b429d77ef8ee3bcfe4d88cb98b70f1150325030febf45bfabdbba5f39143e33d"
+    }
+  ]
+}

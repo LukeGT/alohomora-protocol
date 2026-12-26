@@ -1,0 +1,435 @@
+// What an Alohomora host and a paired phone, or one being paired, say to each other.
+// "Spec" is the document "Protocol v2 specification (approved 2026-12-26)". If this file disagrees with it, the
+// spec wins. What the spec leaves open, and this draft had to fill in, is marked DRAFT.
+//
+// Not here: the frames between either side and the relay (they belong to the shared relay package), and the local
+// messages between the daemon's own processes and tools, such as EmergencyApproval (spec 6.5).
+//
+// # Loading
+//
+// Every received message goes through one load function per side, which refuses (spec 6, 6.9):
+//   - more than 256 KiB;
+//   - an unknown field, at any depth. The reader is then older than the writer;
+//   - an enum value that is unknown or UNSPECIFIED;
+//   - a missing message field or oneof, unless it is marked `optional`;
+//   - a `bytes` field of another length than its (rules.length);
+//   - more than (rules.max_bytes) in a value, or than (rules.max_count) values.
+// proto3 does not send a number, bool, string or bytes that is zero or empty, so for those absent and zero are the
+// same. `optional` marks the ones where absence means something else.
+//
+// The load function checks one message by itself. The rules that need more than that are comments below.
+//
+// # Bytes that are hashed, signed or encrypted
+//
+// `||` joins bytes. H is SHA-256. HKDF(salt, ikm, info) is HKDF-SHA256 with 32 bytes of output. Text in quotes is
+// ASCII without a terminator. SPKI is a DER SubjectPublicKeyInfo. A pin is H(SPKI): host_pin is that of the host key,
+// phone_pin that of the phone's transport key, and device_id that of its fingerprint key.
+//
+// These always cover the bytes that were sent, as they were received. Never serialise a message again to get them:
+// protobuf has no canonical encoding, and two libraries may order fields differently.
+//
+// # Frames (spec 6.13)
+//
+// One WebSocket message inside the inner TLS is one HostMessage or PhoneMessage in a frame:
+//   4-byte big-endian length || message || zero bytes, up to the next multiple of 1024
+// A reader refuses a length that does not fit, a size that is not a multiple of 1024, and filler that is not zero.
+syntax = "proto3";
+
+package alohomora;
+
+import "rules.proto";
+
+option java_package = "com.alohomora.protocol";
+
+// DRAFT: the spec names no outer message, but a reader has to know which message a frame holds.
+message HostMessage {
+  oneof body {
+    Pending pending = 1;
+    Settled settled = 2;
+    PairCommit pair_commit = 3;
+    PairReveal pair_reveal = 4;
+    PairTrial pair_trial = 5;
+    PairComplete pair_complete = 6;
+  }
+}
+
+// DRAFT: as HostMessage.
+message PhoneMessage {
+  oneof body {
+    Answer answer = 1;
+    Received received = 2;
+    PairRequest pair_request = 3;
+    PhoneHello phone_hello = 4;
+  }
+}
+
+// ---- Requests (spec 6.1) ----
+
+// Travels as `request_bytes`, inside Pending.compressed_request. Nothing secret may be added to it: it is compressed
+// (spec 6.11).
+//
+//   request_hash = H("alohomora request" || host_pin || device_id || request_bytes)
+message ApprovalRequest {
+  // Random, never reused.
+  bytes request_id = 1 [(rules.length) = 32];
+  // For display only.
+  uint64 created_at_unix_ms = 2;
+  uint32 lifetime_ms = 3;
+  Requester requester = 4;
+  // An X25519 public key, new for each request. See Answer.sealed_approval.
+  bytes answer_key = 5 [(rules.length) = 32];
+  // What is asked also decides what the fingerprint key has to open (spec 4.2). 10 to 19 are decisions, opened with
+  // Pending.challenge. 20 to 29 are releases of the master key, opened with Pending.sealed_master.
+  oneof action {
+    Sudo sudo = 10;
+    DeleteTargets delete = 11;
+    CreateCollection create_collection = 12;
+    RenameCollection rename_collection = 13;
+
+    ReadSecrets read = 20;
+    WriteSecret write = 21;
+    ChangeMetadata change_metadata = 22;
+    PairDevice pair_device = 23;
+    RotateMaster rotate_master = 24;
+    RekeyHost rekey_host = 25;
+    ConfirmPairing confirm_pairing = 26;
+  }
+}
+
+message Requester {
+  uint32 uid = 1;
+  string username = 2;
+  // The caller first, then its ancestors. To keep request_bytes within 200 KiB the host drops the oldest ancestors,
+  // and nothing else.
+  repeated Process chain = 3;
+  ChainEnd chain_end = 4;
+}
+
+// Why the chain ends where it does.
+// DRAFT: the spec does not list the values. These are today's.
+enum ChainEnd {
+  CHAIN_END_UNSPECIFIED = 0;
+  // It is complete.
+  ROOT = 1;
+  PARENT_EXITED = 2;
+  CYCLE = 3;
+  // Older ancestors exist but were left out.
+  DEPTH_LIMIT = 4;
+}
+
+message Process {
+  uint32 pid = 1;
+  string comm = 2;
+  Text command_line = 3;
+  optional Spoof spoof = 4;
+}
+
+// Evidence that a process disguises what it is. At least one of the two is set.
+// DRAFT: the spec says "as today: real executable, arguments moved" and gives no fields.
+message Spoof {
+  // The path of the real executable, if the process claims to be another.
+  optional bytes real_executable = 1;
+  // The process moved its arguments after it started, so its command line may be rewritten.
+  bool arguments_moved = 2;
+}
+
+// Exact bytes, not necessarily UTF-8. Up to 16 KiB are whole in `start`. Of anything longer, `start` has the first
+// 12 KiB, `end` the last 4 KiB, and `omitted_bytes` says how many are missing between them.
+message Text {
+  bytes start = 1 [(rules.max_bytes) = 16384];
+  bytes end = 2 [(rules.max_bytes) = 4096];
+  uint32 omitted_bytes = 3;
+}
+
+// Facts only. The phone works out its warnings from them, so that no two fields can disagree (spec 6.3):
+//   - standard_input is PIPE, FILE or OTHER: input that cannot be seen, from input_writers if there are any;
+//   - standard_input is TERMINAL and a shell or interpreter runs: what is typed is not shown, and a program can type
+//     into its own terminal;
+//   - changeable_files: these can change after the approval;
+//   - preserved_environment: every name and value is shown, since argv may have only the name;
+//   - operation is OPERATION_UNKNOWN, or resolved_command is absent.
+//
+// DRAFT: 10 to 16, the limits and the second and later warnings are not in the spec. They come from the findings of the
+// sudo prototype (AGT-362).
+//
+// The first release only warns about input and never shows it. Showing input that sudo can no longer change would be a
+// new `optional` field. Nothing here has to change for it: standard_input keeps its meaning, and absence means "not
+// shown". Phones that can show it have to be released first, as for any new field, since others refuse the request.
+message Sudo {
+  // ---- Read from the sudo process ----
+  repeated Text argv = 1;
+  bytes working_directory = 2 [(rules.max_bytes) = 4096];
+  Input standard_input = 3;
+  // For FILE, as /proc shows it: " (deleted)" follows the path of a file that was deleted, such as a large heredoc.
+  optional bytes input_path = 4 [(rules.max_bytes) = 4096];
+
+  // ---- Worked out by the host ----
+  // For SHELL and LOGIN: the shell that will run.
+  optional bytes shell = 5 [(rules.max_bytes) = 4096];
+  // Absent if it could not be resolved.
+  optional bytes resolved_command = 6 [(rules.max_bytes) = 4096];
+  // The daemon's reading of argv.
+  optional string target_user = 7 [(rules.max_bytes) = 256];
+  optional string terminal = 8 [(rules.max_bytes) = 256];
+  // timestamp_timeout from the sudoers file, 0 if none. The sudo process does not tell it.
+  uint32 grace_seconds = 9;
+  Operation operation = 10;
+  // The daemon's reading of argv.
+  optional string target_group = 11 [(rules.max_bytes) = 256];
+  // The variables that --preserve-env keeps, with their values from sudo's own environment.
+  repeated Variable preserved_environment = 12 [(rules.max_count) = 64];
+  // The real file, if resolved_command is a symbolic link.
+  optional bytes command_target = 13 [(rules.max_bytes) = 4096];
+  // The command, or files named as its arguments, that the requester can change. Files that a script loads by itself
+  // are not found.
+  repeated bytes changeable_files = 14 [(rules.max_bytes) = 4096, (rules.max_count) = 32];
+
+  // The daemon's reading of argv: sudo -n, with any operation. sudo cannot ask for the password instead.
+  bool non_interactive = 16;
+
+  // ---- Claimed by programs ----
+  // Who writes to the pipe, if known.
+  repeated Process input_writers = 15 [(rules.max_count) = 8];
+}
+
+enum Operation {
+  OPERATION_UNSPECIFIED = 0;
+  RUN = 1;
+  // sudo -s
+  SHELL = 2;
+  // sudo -i
+  LOGIN = 3;
+  // sudoedit, sudo -e
+  EDIT = 4;
+  // sudo -l
+  LIST = 5;
+  // sudo -v
+  VALIDATE = 6;
+  // argv has an option that the host does not know. It never guesses.
+  OPERATION_UNKNOWN = 7;
+}
+
+message Variable {
+  string name = 1 [(rules.max_bytes) = 256];
+  Text value = 2;
+}
+
+enum Input {
+  INPUT_UNSPECIFIED = 0;
+  TERMINAL = 1;
+  // /dev/null, or closed.
+  EMPTY = 2;
+  PIPE = 3;
+  FILE = 4;
+  OTHER = 5;
+}
+
+message DeleteTargets {
+  repeated Target targets = 1;
+}
+
+message CreateCollection {
+  string label = 1;
+}
+
+message RenameCollection {
+  string old_label = 1;
+  string new_label = 2;
+}
+
+message ReadSecrets {
+  repeated Target targets = 1;
+}
+
+message WriteSecret {
+  Target target = 1;
+  bool replaces = 2;
+}
+
+message ChangeMetadata {
+  Target before = 1;
+  Target after = 2;
+}
+
+message PairDevice {
+  string name = 1;
+  string model = 2;
+  bytes device_id = 3 [(rules.length) = 32];
+  // The 6 digits that the host computed (see PairReveal). The phone never shows them: its user types those of the new
+  // phone, and Allow works only if they match (spec 7.2).
+  string code = 4;
+  optional string replaces = 5;
+  repeated string warnings = 6;
+}
+
+message RotateMaster {
+  repeated string removed_devices = 1;
+}
+
+message RekeyHost {}
+
+message ConfirmPairing {}
+
+message Target {
+  TargetKind kind = 1;
+  string collection = 2;
+  optional string label = 3;
+  repeated Attribute attributes = 4;
+}
+
+// DRAFT: the spec does not list the values. These are today's.
+enum TargetKind {
+  TARGET_KIND_UNSPECIFIED = 0;
+  ITEM = 1;
+  COLLECTION = 2;
+}
+
+message Attribute {
+  string key = 1;
+  string value = 2;
+}
+
+// ---- Delivery (spec 6.2) ----
+
+// Host to phone. Everything but `remaining_ms` and `remind` stays the same for as long as the request lives.
+message Pending {
+  // Raw DEFLATE (RFC 1951) of request_bytes. The phone stops inflating at 256 KiB, and the compressed data must end
+  // exactly at the end of the field (spec 6.11).
+  bytes compressed_request = 1;
+  uint32 remaining_ms = 2;
+  // What the fingerprint key U has to open. Both are RSA-OAEP with SHA-256, MGF1 with SHA-1 and an empty label, set
+  // explicitly and with no fallback (spec 4.1). U has 2048 or 3072 bits.
+  //
+  // The phone takes the kind it expects from the action in the signed request, never from which field is set, and
+  // closes the connection if they differ. Of the plaintext it checks the first byte, the exact length and, for a
+  // challenge, the hash. If any is wrong it returns nothing (spec 4.2).
+  oneof opens {
+    // For a release. Opens to 61 bytes: 0x01 || inner_blob (60)
+    bytes sealed_master = 3 [(rules.length) = 256, (rules.length) = 384];
+    // For a decision. Opens to 65 bytes: 0x02 || nonce (32) || request_hash (32)
+    bytes challenge = 4 [(rules.length) = 256, (rules.length) = 384];
+  }
+  // Alert again (spec 9.3).
+  bool remind = 5;
+  // ECDSA P-256 with SHA-256 by the pinned host key, as r || s, over
+  //   "alohomora request signature" || request_hash || H(sealed_master or challenge)
+  // The phone checks it before it parses, shows or opens anything of the request.
+  bytes host_signature = 6 [(rules.length) = 64];
+}
+
+// Host to every connected phone.
+message Settled {
+  bytes request_hash = 1 [(rules.length) = 32];
+  Outcome outcome = 2;
+  // The name of the device that answered.
+  string answered_by = 3;
+}
+
+enum Outcome {
+  OUTCOME_UNSPECIFIED = 0;
+  APPROVED = 1;
+  DENIED = 2;
+  EXPIRED = 3;
+  CANCELLED = 4;
+  REFUSED = 5;
+}
+
+// Phone to host.
+message Received {
+  bytes request_hash = 1 [(rules.length) = 32];
+  Shown shown = 2;
+}
+
+enum Shown {
+  SHOWN_UNSPECIFIED = 0;
+  NOTIFIED = 1;
+  ON_SCREEN = 2;
+  NOTIFICATIONS_OFF = 3;
+}
+
+// Phone to host, on every connection.
+// DRAFT: the spec says that the phone sends this (9.3 step 7), but not in which message.
+message PhoneHello {
+  string firebase_id = 1;
+}
+
+// ---- Answers (spec 6.4) ----
+
+// Phone to host.
+message Answer {
+  bytes request_hash = 1 [(rules.length) = 32];
+  oneof answer {
+    // enc (32) || ciphertext, by HPKE in base mode with DHKEM(X25519, HKDF-SHA256), HKDF-SHA256 and AES-256-GCM, to
+    // the request's answer_key, with
+    //   info = "alohomora approval" || request_hash
+    //   aad  = "" (empty)
+    // The plaintext is 0x01 || inner_blob (60) for a release, so 109 bytes sealed, and 0x02 || nonce (32) for a
+    // decision, so 81 bytes sealed. The host refuses the kind that does not match the action (spec 6.5).
+    bytes sealed_approval = 2 [(rules.length) = 81, (rules.length) = 109];
+    Deny deny = 3;
+  }
+}
+
+message Deny {
+  // Refuse this user's requests for 10 minutes.
+  bool block = 1;
+}
+
+// ---- Pairing (spec 7) ----
+
+// What the QR code holds: https://<link host>/pair#<base64url(PairingOffer)>, without base64 padding (DRAFT: the spec
+// does not mention padding). pairing_secret, S, is never sent. From it both sides derive:
+//   k_proof       = HKDF("", S, "alohomora pairing proof key")
+//   att_challenge = HKDF("", S, "alohomora pairing attestation")
+//   pair_token    = the first 16 bytes of HKDF("", S, "alohomora pairing relay token")
+message PairingOffer {
+  // The host name of the relay.
+  string relay = 1;
+  bytes host_pin = 2 [(rules.length) = 32];
+  bytes pairing_secret = 3 [(rules.length) = 32];
+}
+
+// Step 1, host to phone.
+message PairCommit {
+  // H("alohomora pair commit" || host_nonce)
+  bytes commitment = 1 [(rules.length) = 32];
+}
+
+// Step 2, phone to host.
+message PairRequest {
+  // A serialised Registration. It is bytes because the proof and the code cover its hash.
+  bytes registration = 1;
+  bytes phone_nonce = 2 [(rules.length) = 32];
+  // HMAC-SHA256(k_proof, "alohomora pair proof" || host_pin || phone_pin || commitment || phone_nonce
+  //                      || H(registration))
+  bytes proof = 3 [(rules.length) = 32];
+}
+
+message Registration {
+  string device_name = 1;
+  string model = 2;
+  string firebase_id = 3;
+  // DER certificates, leaf first. The leaf of transport_chain must hold the TLS client key, on P-256. The leaf of
+  // fingerprint_key_chain must hold an RSA key of 2048 or 3072 bits with the exponent 65537.
+  repeated bytes transport_chain = 4;
+  repeated bytes fingerprint_key_chain = 5;
+}
+
+// Step 3, host to phone, which checks host_nonce against the commitment. Then the new phone shows the code:
+//   the first 8 bytes, big-endian, of
+//     H("alohomora pair code" || host_pin || phone_pin || H(registration) || host_nonce || phone_nonce)
+//   modulo 1 000 000, as 6 digits
+message PairReveal {
+  bytes host_nonce = 1 [(rules.length) = 32];
+  string host_name = 2;
+}
+
+// Step 6, host to phone. The phone answers `pending`, a ConfirmPairing request, with an Answer.
+message PairTrial {
+  Pending pending = 1;
+  bytes relay_token = 2 [(rules.length) = 16];
+  bytes push_id = 3 [(rules.length) = 16];
+}
+
+// Step 8, host to phone.
+message PairComplete {}

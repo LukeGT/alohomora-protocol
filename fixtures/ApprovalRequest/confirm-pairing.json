@@ -1,0 +1,39 @@
+{
+  "requestId": "xFDF2K0edL/9mSP5y/SeIasFOUaIhxMzhl1b03hvBeo=",
+  "createdAtUnixMs": "1798243200000",
+  "lifetimeMs": 3600000,
+  "requester": {
+    "uid": 1000,
+    "username": "alice",
+    "chain": [
+      {
+        "pid": 4242,
+        "comm": "sudo",
+        "commandLine": {
+          "start": "c3VkbyB0ZWUgL2V0Yy9leGFtcGxlLmNvbmY="
+        }
+      },
+      {
+        "pid": 4200,
+        "comm": "bash",
+        "commandLine": {
+          "start": "LWJhc2g="
+        },
+        "spoof": {
+          "realExecutable": "L2hvbWUvYWxpY2UvYmluL2Jhc2g=",
+          "argumentsMoved": true
+        }
+      },
+      {
+        "pid": 1,
+        "comm": "systemd",
+        "commandLine": {
+          "start": "L3NiaW4vaW5pdA=="
+        }
+      }
+    ],
+    "chainEnd": "ROOT"
+  },
+  "answerKey": "xIlUFo7stdC2fkwvW6caRP0sumwZIBI54TTp76vnhgg=",
+  "confirmPairing": {}
+}

@@ -1,0 +1,17 @@
+// Options that carry the loading rules of alohomora.proto which protobuf itself cannot express.
+syntax = "proto3";
+
+package alohomora.rules;
+
+import "google/protobuf/descriptor.proto";
+
+option java_package = "com.alohomora.protocol.rules";
+
+extend google.protobuf.FieldOptions {
+  // The exact lengths, in bytes, that a `bytes` field may have.
+  repeated uint32 length = 50001 [packed = true];
+  // The most bytes that each value of a `bytes` or `string` field may have.
+  uint32 max_bytes = 50002;
+  // The most elements that a repeated field may have.
+  uint32 max_count = 50003;
+}

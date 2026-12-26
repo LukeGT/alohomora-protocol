@@ -1,0 +1,44 @@
+[package]
+name = "alohomora-protocol"
+version = "0.0.0"
+edition = "2021"
+description = "The messages between an Alohomora host and phone"
+license = "Apache-2.0"
+repository = "https://github.com/LukeGT/alohomora-protocol"
+publish = false
+
+[dependencies]
+prost = "0.14.6"
+prost-reflect = "0.16.5"
+prost-types = "0.14.6"
+thiserror = "2.0.12"
+
+[build-dependencies]
+prost-build = "0.14.6"
+protox = "0.10.0"
+
+# The libraries that a daemon would use, checked against the vectors.
+[dev-dependencies]
+flate2 = "1.1.11"
+hex = "0.4.3"
+hkdf = "0.13.0"
+hmac = "0.13.0"
+hpke = { version = "0.15.3", default-features = false, features = ["aes", "alloc", "x25519"] }
+p256 = "0.14.0"
+prost-reflect = { version = "0.16.5", features = ["serde"] }
+rand_core = "0.10.0"
+rsa = "0.10.0"
+serde = { version = "1.0.204", features = ["derive"] }
+serde_json = "1.0.145"
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+
+[lints.rust]
+warnings = "deny"
+
+[lints.clippy]
+all = "deny"
+
+# RSA is far too slow unoptimised.
+[profile.dev.package."*"]
+opt-level = 3
