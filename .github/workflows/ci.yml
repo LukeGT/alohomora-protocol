@@ -13,14 +13,40 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The name a branch ruleset can require.
+  # One job, under the name a branch ruleset can require. GitHub bills each job by the started minute.
   check:
     name: check
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Licence files are present
-        run: test -s LICENSE && test -s NOTICE
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Check the generator
+        run: uvx ruff@0.15.0 check tools && uvx ruff@0.15.0 format --check tools
+      - name: Fixtures and vectors are what the generator writes
+        run: |
+          tools/generate.py
+          git add --intent-to-add .
+          git diff --exit-code --stat
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: rust
+      - name: Rust format
+        run: cargo fmt --manifest-path rust/Cargo.toml --check
+      - name: Rust lint
+        run: cargo clippy --manifest-path rust/Cargo.toml --locked --all-targets
+      - name: Rust tests
+        run: cargo test --manifest-path rust/Cargo.toml --locked -- --nocapture
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Kotlin
+        working-directory: kotlin
+        run: ./gradlew check

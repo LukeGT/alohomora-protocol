@@ -1,0 +1,13 @@
+{
+  "deviceName": "Example phone",
+  "model": "Example Model 1",
+  "firebaseId": "example-firebase-id",
+  "transportChain": [
+    "dHJhbnNwb3J0IGxlYWY=",
+    "dHJhbnNwb3J0IHJvb3Q="
+  ],
+  "fingerprintKeyChain": [
+    "ZmluZ2VycHJpbnQgbGVhZg==",
+    "ZmluZ2VycHJpbnQgcm9vdA=="
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "requestId": "rJ+YCaE08rkX7dXiyfQ922AxLLCooUVOlO/a8olC8H8=",
+  "createdAtUnixMs": "1798243200000",
+  "lifetimeMs": 3600000,
+  "requester": {
+    "uid": 1000,
+    "username": "alice",
+    "chain": [
+      {
+        "pid": 4242,
+        "comm": "sudo",
+        "commandLine": {
+          "start": "c3VkbyB0ZWUgL2V0Yy9leGFtcGxlLmNvbmY="
+        }
+      },
+      {
+        "pid": 4200,
+        "comm": "bash",
+        "commandLine": {
+          "start": "LWJhc2g="
+        },
+        "spoof": {
+          "realExecutable": "L2hvbWUvYWxpY2UvYmluL2Jhc2g=",
+          "argumentsMoved": true
+        }
+      },
+      {
+        "pid": 1,
+        "comm": "systemd",
+        "commandLine": {
+          "start": "L3NiaW4vaW5pdA=="
+        }
+      }
+    ],
+    "chainEnd": "ROOT"
+  },
+  "answerKey": "Zp3vwIE/70QWMP0/W2Xxzo3cP8lmB1+tI1fTa3K8QiE=",
+  "sudo": {
+    "argv": [
+      {
+        "start": "c3Vkbw=="
+      },
+      {
+        "start": "dGVl"
+      },
+      {},
+      {
+        "start": "L2V0Yy///iBleGFtcGxlLmNvbmY="
+      }
+    ],
+    "workingDirectory": "L2hvbWUvYWxpY2U=",
+    "standardInput": "PIPE",
+    "resolvedCommand": "L3Vzci9iaW4vdGVl",
+    "targetUser": "root",
+    "terminal": "/dev/pts/3",
+    "operation": "RUN",
+    "targetGroup": "adm",
+    "preservedEnvironment": [
+      {
+        "name": "BASH_ENV",
+        "value": {
+          "start": "L2hvbWUvYWxpY2UvZXhhbXBsZS5zaA=="
+        }
+      }
+    ],
+    "commandTarget": "L3Vzci9saWIvZXhhbXBsZS90ZWU=",
+    "changeableFiles": [
+      "L2hvbWUvYWxpY2Uvb25l",
+      "L2hvbWUvYWxpY2UvdHdv"
+    ],
+    "inputWriters": [
+      {
+        "pid": 4243,
+        "comm": "cat",
+        "commandLine": {
+          "start": "Y2F0IGV4YW1wbGUudHh0"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "requestId": "Y9GdZBKr8KEKiEOnnfJ3a67m9+06HWjxPW7ug6hj6eU=",
+  "createdAtUnixMs": "1798243200000",
+  "lifetimeMs": 3600000,
+  "requester": {
+    "username": "root",
+    "chain": [
+      {
+        "pid": 77,
+        "comm": "cron",
+        "commandLine": {}
+      }
+    ],
+    "chainEnd": "CYCLE"
+  },
+  "answerKey": "BSL/P7rCWWszykRYfwk56n4Rn5LPhMfzr6dp+pe2RwU=",
+  "sudo": {
+    "argv": [
+      {
+        "start": "c3Vkbw=="
+      },
+      {
+        "start": "LWk="
+      }
+    ],
+    "workingDirectory": "Lw==",
+    "standardInput": "TERMINAL",
+    "operation": "LOGIN"
+  }
+}

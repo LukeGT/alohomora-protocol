@@ -1,0 +1,60 @@
+{
+  "requestId": "5w6eiNSRAU/deUTFUqfpmwIynSJIjANkumhM1WGFqU8=",
+  "createdAtUnixMs": "1798243200000",
+  "lifetimeMs": 3600000,
+  "requester": {
+    "uid": 1000,
+    "username": "alice",
+    "chain": [
+      {
+        "pid": 4242,
+        "comm": "sudo",
+        "commandLine": {
+          "start": "c3VkbyB0ZWUgL2V0Yy9leGFtcGxlLmNvbmY="
+        }
+      },
+      {
+        "pid": 4200,
+        "comm": "bash",
+        "commandLine": {
+          "start": "LWJhc2g="
+        },
+        "spoof": {
+          "realExecutable": "L2hvbWUvYWxpY2UvYmluL2Jhc2g=",
+          "argumentsMoved": true
+        }
+      },
+      {
+        "pid": 1,
+        "comm": "systemd",
+        "commandLine": {
+          "start": "L3NiaW4vaW5pdA=="
+        }
+      }
+    ],
+    "chainEnd": "ROOT"
+  },
+  "answerKey": "vDyvWd2CjxFo85g3sbtbM8HhEj0djf3giRMtIuq0ZnQ=",
+  "changeMetadata": {
+    "before": {
+      "kind": "ITEM",
+      "collection": "login",
+      "label": "Example account",
+      "attributes": [
+        {
+          "key": "server",
+          "value": "example.com"
+        },
+        {
+          "key": "user",
+          "value": "alice"
+        }
+      ]
+    },
+    "after": {
+      "kind": "ITEM",
+      "collection": "login",
+      "label": "Example account, “new” – 例"
+    }
+  }
+}

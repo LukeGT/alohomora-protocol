@@ -1,0 +1,49 @@
+{
+  "requestId": "Ck/lGrbmY3eF0lX9lWQY5bVupQap1/RX0xseQ80t4n8=",
+  "createdAtUnixMs": "1798243200000",
+  "lifetimeMs": 3600000,
+  "requester": {
+    "uid": 1000,
+    "username": "alice",
+    "chain": [
+      {
+        "pid": 4242,
+        "comm": "sudo",
+        "commandLine": {
+          "start": "c3VkbyB0ZWUgL2V0Yy9leGFtcGxlLmNvbmY="
+        }
+      },
+      {
+        "pid": 4200,
+        "comm": "bash",
+        "commandLine": {
+          "start": "LWJhc2g="
+        },
+        "spoof": {
+          "realExecutable": "L2hvbWUvYWxpY2UvYmluL2Jhc2g=",
+          "argumentsMoved": true
+        }
+      },
+      {
+        "pid": 1,
+        "comm": "systemd",
+        "commandLine": {
+          "start": "L3NiaW4vaW5pdA=="
+        }
+      }
+    ],
+    "chainEnd": "ROOT"
+  },
+  "answerKey": "6H9wYGzqljbx9rrvk/1VEhzHbhxMStLorv1J/u+kczc=",
+  "pairDevice": {
+    "name": "Example phone",
+    "model": "Example Model 1",
+    "deviceId": "bZyB9yQAnZ9HutspicVfIio5eAstjtRrLxeFZkaum6k=",
+    "code": "888280",
+    "replaces": "Old phone",
+    "warnings": [
+      "The boot loader is unlocked",
+      "The security patch is old"
+    ]
+  }
+}
