@@ -155,7 +155,7 @@ message Text {
 //   - operation is OPERATION_UNKNOWN, or resolved_command is absent.
 //
 // If anything is over a limit, such as a 65th kept variable or a longer path, the request fails. The host never leaves it
-// out or shortens it. Only a Text can be shortened, and changeable_files can have more than are listed. Both say so.
+// out or shortens it. Only a Text can be shortened, and argv and changeable_files can leave some out. All of them say so.
 //
 // DRAFT: 10 to 16, the limits and the second and later warnings are not in the spec. They come from the findings of the
 // sudo prototype (AGT-362).
@@ -165,6 +165,7 @@ message Text {
 // shown". Phones that can show it have to be released first, as for any new field, since others refuse the request.
 message Sudo {
   // ---- Read from the sudo process ----
+  // Complete, unless omitted_arguments says otherwise.
   repeated Text argv = 1;
   bytes working_directory = 2 [(rules.max_bytes) = 4096];
   Input standard_input = 3;
@@ -204,6 +205,21 @@ message Sudo {
   // ---- Worked out by the host ----
   // How many more changeable_files there are than it lists: "and N more".
   uint32 omitted_changeable_files = 17;
+  // Only if argv is not complete, because there are too many arguments to send. The phone says prominently how many and
+  // how much is missing, at the place where it is, and needs the same extra confirmation as for a shortened Text.
+  optional OmittedArguments omitted_arguments = 18;
+}
+
+// The arguments between the first ones in argv and the last ones.
+message OmittedArguments {
+  // How many of argv come before them.
+  uint32 after = 1;
+  // How many they are, and how many bytes they have together. The host sends this message only if there are any.
+  uint32 count = 2;
+  uint64 bytes = 3;
+  // SHA-256 of the complete list, each argument followed by a zero byte. No argument contains one. So the request's hash
+  // covers all of them.
+  bytes list_hash = 4 [(rules.length) = 32];
 }
 
 enum Operation {

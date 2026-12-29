@@ -1,0 +1,68 @@
+{
+  "requestId": "QvEL0eoDRWvDEAILmv6rat+3u30DyOaQNBg1EygXnak=",
+  "createdAtUnixMs": "1798243200000",
+  "lifetimeMs": 3600000,
+  "requester": {
+    "uid": 1000,
+    "username": "alice",
+    "chain": [
+      {
+        "pid": 4242,
+        "comm": "sudo",
+        "commandLine": {
+          "start": "c3VkbyB0ZWUgL2V0Yy9leGFtcGxlLmNvbmY="
+        }
+      },
+      {
+        "pid": 4200,
+        "comm": "bash",
+        "commandLine": {
+          "start": "LWJhc2g="
+        },
+        "spoof": {
+          "realExecutable": "L2hvbWUvYWxpY2UvYmluL2Jhc2g=",
+          "argumentsMoved": true
+        }
+      },
+      {
+        "pid": 1,
+        "comm": "systemd",
+        "commandLine": {
+          "start": "L3NiaW4vaW5pdA=="
+        }
+      }
+    ],
+    "chainEnd": "ROOT"
+  },
+  "answerKey": "RtNs73wRKBfrEz+AFqv4YnwbQK/+l/TXh/4/dFLEnis=",
+  "sudo": {
+    "argv": [
+      {
+        "start": "c3Vkbw=="
+      },
+      {
+        "start": "cm0="
+      },
+      {
+        "start": "MC5sb2c="
+      },
+      {
+        "start": "NDk5OC5sb2c="
+      },
+      {
+        "start": "NDk5OS5sb2c="
+      }
+    ],
+    "workingDirectory": "L2hvbWUvYWxpY2U=",
+    "standardInput": "TERMINAL",
+    "resolvedCommand": "L3Vzci9iaW4vcm0=",
+    "targetUser": "root",
+    "operation": "RUN",
+    "omittedArguments": {
+      "after": 3,
+      "count": 4997,
+      "bytes": "38869",
+      "listHash": "Yd2xIfh6BP9uCfly2pqvWfgbBTfYMBxbFVVI0LK4+l4="
+    }
+  }
+}

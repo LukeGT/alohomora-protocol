@@ -363,6 +363,26 @@ def plain_sudo(operation: int, standard_input: int, *arguments: str) -> Message:
     )
 
 
+def more_arguments(files: int, first: int, last: int) -> Message:
+    """`rm` with so many files that only the first and the last arguments are sent."""
+    arguments = [b"sudo", b"rm", *(f"{i}.log".encode() for i in range(files))]
+    omitted = arguments[first:-last]
+    return pb.Sudo(
+        argv=[text(argument) for argument in arguments[:first] + arguments[-last:]],
+        working_directory=b"/home/alice",
+        standard_input=pb.TERMINAL,
+        resolved_command=b"/usr/bin/rm",
+        target_user="root",
+        operation=pb.RUN,
+        omitted_arguments=pb.OmittedArguments(
+            after=first,
+            count=len(omitted),
+            bytes=sum(map(len, omitted)),
+            list_hash=sha256(b"".join(argument + bytes(1) for argument in arguments)),
+        ),
+    )
+
+
 SUDO = approval(
     "sudo",
     sudo=pb.Sudo(
@@ -447,6 +467,7 @@ APPROVALS = [
             omitted_changeable_files=168,
         ),
     ),
+    approval("sudo-more-arguments", sudo=more_arguments(5000, 3, 2)),
     approval("sudo-unknown", sudo=plain_sudo(pb.OPERATION_UNKNOWN, pb.TERMINAL, "--example-option")),
     approval(
         "sudo-at-every-limit",
@@ -466,6 +487,9 @@ APPROVALS = [
             command_target=b"/" * 4096,
             changeable_files=[b"/" * 4096, *([b"/f"] * 31)],
             omitted_changeable_files=2**32 - 1,
+            omitted_arguments=pb.OmittedArguments(
+                after=1, count=2**32 - 1, bytes=2**64 - 1, list_hash=seeded("argument list")
+            ),
             input_writers=[pb.Process(pid=2**32 - 1, comm="cat", command_line=text("cat"))] * 8,
         ),
     ),
