@@ -175,8 +175,9 @@ message Sudo {
   // ---- Worked out by the host ----
   // For SHELL and LOGIN: the shell that will run.
   optional bytes shell = 5 [(rules.max_bytes) = 4096];
-  // Absent if it could not be resolved. If the requester can make its name mean another program, it is the name as it
-  // was typed and the first of changeable_files: sudo had found its command before the host could look.
+  // The path of the program, if it is proven that only root decides what is there. Otherwise the name as it was typed,
+  // which then is the first of changeable_files: sudo had found its command before the host could look. Absent only if
+  // there is no command, or argv was not understood.
   optional bytes resolved_command = 6 [(rules.max_bytes) = 4096];
   // The daemon's reading of argv.
   optional string target_user = 7 [(rules.max_bytes) = 256];
@@ -191,8 +192,8 @@ message Sudo {
   // The file that resolved_command leads to, if that is another. If resolved_command is one of changeable_files, this is
   // only where it leads now, and the phone says that it is not verified.
   optional bytes command_target = 13 [(rules.max_bytes) = 4096];
-  // The command, or files named as its arguments, that the requester can change. Those that will run come first. Files
-  // that a script loads by itself are not found.
+  // The command, and files named as its arguments, that somebody else than root can change or create. Those that will run
+  // come first, also if they are not there yet. Files that a script loads by itself are not found.
   repeated bytes changeable_files = 14 [(rules.max_bytes) = 4096, (rules.max_count) = 32];
 
   // The daemon's reading of argv: sudo -n, with any operation. sudo cannot ask for the password instead.
