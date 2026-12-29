@@ -434,6 +434,19 @@ APPROVALS = [
     approval("sudo-other-input", sudo=plain_sudo(pb.VALIDATE, pb.OTHER, "-v")),
     approval("sudo-non-interactive", sudo=plain_sudo(pb.RUN, pb.EMPTY, "-n", "true")),
     approval("sudo-edit", sudo=plain_sudo(pb.EDIT, pb.TERMINAL, "-e", "/etc/example.conf")),
+    approval(
+        "sudo-more-files",
+        sudo=pb.Sudo(
+            argv=[text("sudo"), text("rm"), *(text(f"{i}.log") for i in range(200))],
+            working_directory=b"/home/alice",
+            standard_input=pb.TERMINAL,
+            resolved_command=b"/usr/bin/rm",
+            target_user="root",
+            operation=pb.RUN,
+            changeable_files=[f"/home/alice/{i}.log".encode() for i in range(32)],
+            omitted_changeable_files=168,
+        ),
+    ),
     approval("sudo-unknown", sudo=plain_sudo(pb.OPERATION_UNKNOWN, pb.TERMINAL, "--example-option")),
     approval(
         "sudo-at-every-limit",
@@ -452,6 +465,7 @@ APPROVALS = [
             preserved_environment=[pb.Variable(name="N" * 256, value=text("v"))] * 64,
             command_target=b"/" * 4096,
             changeable_files=[b"/" * 4096, *([b"/f"] * 31)],
+            omitted_changeable_files=2**32 - 1,
             input_writers=[pb.Process(pid=2**32 - 1, comm="cat", command_line=text("cat"))] * 8,
         ),
     ),

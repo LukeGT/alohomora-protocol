@@ -74,7 +74,8 @@ message PhoneMessage {
 //
 //   request_hash = H("alohomora request" || host_pin || device_id || request_bytes)
 message ApprovalRequest {
-  // Random, never reused.
+  // Which request it is. It stays the same if the host is restarted while the request waits, and everything that an
+  // answer needs is then new, including answer_key and so the hash (spec 6.2, 6.6).
   bytes request_id = 1 [(rules.length) = 32];
   // For display only.
   uint64 created_at_unix_ms = 2;
@@ -154,7 +155,7 @@ message Text {
 //   - operation is OPERATION_UNKNOWN, or resolved_command is absent.
 //
 // If anything is over a limit, such as a 65th kept variable or a longer path, the request fails. The host never leaves it
-// out or shortens it. Only a Text can be shortened, and it says so.
+// out or shortens it. Only a Text can be shortened, and changeable_files can have more than are listed. Both say so.
 //
 // DRAFT: 10 to 16, the limits and the second and later warnings are not in the spec. They come from the findings of the
 // sudo prototype (AGT-362).
@@ -187,9 +188,11 @@ message Sudo {
   repeated Variable preserved_environment = 12 [(rules.max_count) = 64];
   // The real file, if resolved_command is a symbolic link.
   optional bytes command_target = 13 [(rules.max_bytes) = 4096];
-  // The command, or files named as its arguments, that the requester can change. Files that a script loads by itself
-  // are not found.
+  // The command, or files named as its arguments, that the requester can change. Those that will run come first. Files
+  // that a script loads by itself are not found.
   repeated bytes changeable_files = 14 [(rules.max_bytes) = 4096, (rules.max_count) = 32];
+  // How many more such files there are, which changeable_files leaves out: "and N more".
+  uint32 omitted_changeable_files = 17;
 
   // The daemon's reading of argv: sudo -n, with any operation. sudo cannot ask for the password instead.
   bool non_interactive = 16;
