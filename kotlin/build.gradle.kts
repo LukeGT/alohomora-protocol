@@ -52,6 +52,13 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 }
 
+tasks.processResources {
+    from(root.resolve("words")) {
+        include("*.txt")
+        into("com/alohomora/protocol/words")
+    }
+}
+
 tasks.test {
     listOf("fixtures", "vectors").forEach { name ->
         val directory = root.resolve(name)
