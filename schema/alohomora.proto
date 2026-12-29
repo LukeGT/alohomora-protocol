@@ -97,6 +97,7 @@ message ApprovalRequest {
     RotateMaster rotate_master = 24;
     RekeyHost rekey_host = 25;
     ConfirmPairing confirm_pairing = 26;
+    ReplacePassphrase replace_passphrase = 27;
   }
 }
 
@@ -276,6 +277,11 @@ message RotateMaster {
 message RekeyHost {}
 
 message ConfirmPairing {}
+
+// A new emergency passphrase takes the place of the present one, which nobody has to know (spec 7.5). The phone shows a
+// warning of its own for it: whoever has the new passphrase can approve everything on the host without a phone, also after
+// the phone that approved it was removed.
+message ReplacePassphrase {}
 
 message Target {
   TargetKind kind = 1;

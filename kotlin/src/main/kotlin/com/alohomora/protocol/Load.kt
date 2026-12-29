@@ -166,6 +166,7 @@ private fun ApprovalRequest.check() {
     val decision = sudo ?: delete ?: create_collection ?: rename_collection
     val release =
         read ?: write ?: change_metadata ?: pair_device ?: rotate_master ?: rekey_host ?: confirm_pairing
+            ?: replace_passphrase
     required(decision ?: release, "ApprovalRequest.action")
     sudo?.check()
     delete?.check()
@@ -178,6 +179,7 @@ private fun ApprovalRequest.check() {
     rotate_master?.knownFieldsOnly()
     rekey_host?.knownFieldsOnly()
     confirm_pairing?.knownFieldsOnly()
+    replace_passphrase?.knownFieldsOnly()
 }
 
 private fun Requester.check() {

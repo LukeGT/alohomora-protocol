@@ -475,6 +475,7 @@ APPROVALS = [
     approval("rotate-master", rotate_master=pb.RotateMaster(removed_devices=["Old phone", "Older phone"])),
     approval("rekey-host", rekey_host=pb.RekeyHost()),
     CONFIRM_PAIRING,
+    approval("replace-passphrase", replace_passphrase=pb.ReplacePassphrase()),
 ]
 
 
