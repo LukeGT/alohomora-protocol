@@ -191,8 +191,6 @@ message Sudo {
   // The command, or files named as its arguments, that the requester can change. Those that will run come first. Files
   // that a script loads by itself are not found.
   repeated bytes changeable_files = 14 [(rules.max_bytes) = 4096, (rules.max_count) = 32];
-  // How many more such files there are, which changeable_files leaves out: "and N more".
-  uint32 omitted_changeable_files = 17;
 
   // The daemon's reading of argv: sudo -n, with any operation. sudo cannot ask for the password instead.
   bool non_interactive = 16;
@@ -200,6 +198,10 @@ message Sudo {
   // ---- Claimed by programs ----
   // Who writes to the pipe, if known.
   repeated Process input_writers = 15 [(rules.max_count) = 8];
+
+  // ---- Worked out by the host ----
+  // How many more changeable_files there are than it lists: "and N more".
+  uint32 omitted_changeable_files = 17;
 }
 
 enum Operation {
