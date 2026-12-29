@@ -174,7 +174,8 @@ message Sudo {
   // ---- Worked out by the host ----
   // For SHELL and LOGIN: the shell that will run.
   optional bytes shell = 5 [(rules.max_bytes) = 4096];
-  // Absent if it could not be resolved.
+  // Absent if it could not be resolved. If the requester can make its name mean another program, it is the name as it
+  // was typed and the first of changeable_files: sudo had found its command before the host could look.
   optional bytes resolved_command = 6 [(rules.max_bytes) = 4096];
   // The daemon's reading of argv.
   optional string target_user = 7 [(rules.max_bytes) = 256];
@@ -186,7 +187,8 @@ message Sudo {
   optional string target_group = 11 [(rules.max_bytes) = 256];
   // The variables that --preserve-env keeps, with their values from sudo's own environment.
   repeated Variable preserved_environment = 12 [(rules.max_count) = 64];
-  // The real file, if resolved_command is a symbolic link.
+  // The file that resolved_command leads to, if that is another. If resolved_command is one of changeable_files, this is
+  // only where it leads now, and the phone says that it is not verified.
   optional bytes command_target = 13 [(rules.max_bytes) = 4096];
   // The command, or files named as its arguments, that the requester can change. Those that will run come first. Files
   // that a script loads by itself are not found.
