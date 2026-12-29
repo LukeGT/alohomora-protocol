@@ -81,7 +81,7 @@ private val ANSWER = Shape(oneof = 2..3, messages = mapOf(3 to NO_RULES))
 
 internal val APPROVAL_REQUEST =
     Shape(
-        oneof = 10..26,
+        oneof = 10..27,
         messages =
             mapOf(
                 4 to REQUESTER,
@@ -96,6 +96,7 @@ internal val APPROVAL_REQUEST =
                 24 to Shape(repeated = setOf(1), texts = setOf(1)),
                 25 to NO_RULES,
                 26 to NO_RULES,
+                27 to NO_RULES,
             ),
     )
 

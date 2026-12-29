@@ -15,10 +15,11 @@ What it leaves open and the schema had to fill in is marked `DRAFT` in the schem
 | [`schema/alohomora.proto`](schema/alohomora.proto) | Every message, the rules for loading one, and, as comments, every input that is hashed, signed or encrypted |
 | [`schema/rules.proto`](schema/rules.proto) | The options that carry lengths and limits |
 | `fixtures/<message type>/` | Messages as JSON and as the bytes on the wire |
-| `vectors/` | Whole approvals step by step, pairing, frames, and what must be refused. All keys are for tests only |
+| [`words/`](words) | The words of the backup password, and those that make one weak |
+| `vectors/` | Whole approvals step by step, pairing, frames, backup passwords, and what must be refused. All keys are for tests only |
 | [`tools/generate.py`](tools/generate.py) | Writes `fixtures/` and `vectors/` |
-| [`rust/`](rust) | A crate: the generated types and `load` |
-| [`kotlin/`](kotlin) | A Gradle build: the generated types and one `load…` function for each message that arrives as bytes of its own |
+| [`rust/`](rust) | A crate: the generated types, `load`, and the rule for backup passwords |
+| [`kotlin/`](kotlin) | A Gradle build: the generated types one `load…` function for each message that arrives as bytes of its own, and the rule for backup passwords |
 
 Neither library does any cryptography.
 The conformance tests of [Rust](rust/tests/conformance.rs) and [Kotlin](kotlin/src/test/kotlin/com/alohomora/protocol/ConformanceTest.kt) do, to show that common libraries of both languages agree with the vectors.
@@ -115,4 +116,5 @@ Java's RSA and Tink cannot be given fixed randomness, so there the Kotlin test o
 ## Licence
 
 [Apache License 2.0](LICENSE), so that both the GPL-3.0 daemon and the Apache-2.0 app can use it.
+[`words/generated.txt`](words/README.md) is by somebody else, under CC BY 3.0 US.
 Do not copy code here from the daemon.

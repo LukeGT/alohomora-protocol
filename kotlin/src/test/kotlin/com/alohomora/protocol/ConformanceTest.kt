@@ -68,7 +68,7 @@ class ConformanceTest {
         requestHash: ByteString,
     ): ByteString? =
         when (kind) {
-            Kind.RELEASE -> body(kind, opened, 60)
+            Kind.RELEASE, Kind.NEW_PASSWORD -> body(Kind.RELEASE, opened, 60)
             Kind.DECISION -> body(kind, opened, 64)?.takeIf { it.endsWith(requestHash) }?.substring(0, 32)
         }
 
@@ -157,7 +157,7 @@ class ConformanceTest {
             .encrypt(plaintext.toByteArray(), approvalInfo(requestHash))
             .toByteString()
 
-    /** What the host takes from a sealed approval. */
+    /** What the host takes from a sealed approval: the whole plaintext, if it is as it should be. */
     private fun openApproval(
         kind: Kind,
         key: KeysetHandle,
@@ -173,7 +173,27 @@ class ConformanceTest {
             } catch (_: GeneralSecurityException) {
                 return null
             }
-        return body(kind, plaintext, if (kind == Kind.RELEASE) 60 else 32)
+        val length =
+            when (kind) {
+                Kind.RELEASE -> 60
+                Kind.DECISION -> 32
+                Kind.NEW_PASSWORD -> 60 + 2 + MAX_BACKUP_PASSWORD_BYTES
+            }
+        val answer = body(kind, plaintext, length) ?: return null
+        return plaintext.takeIf { kind != Kind.NEW_PASSWORD || holdsPassword(answer.substring(60)) }
+    }
+
+    private fun holdsPassword(field: ByteString): Boolean {
+        val length =
+            Buffer()
+                .write(field)
+                .readShort()
+                .toUShort()
+                .toInt()
+        if (length > field.size - 2) return false
+        val filler = field.substring(2 + length)
+        val password = field.substring(2, 2 + length)
+        return filler == ByteArray(filler.size).toByteString() && password.utf8().encodeUtf8() == password
     }
 
     private fun inflate(compressed: ByteString): ByteString {
@@ -318,10 +338,11 @@ class ConformanceTest {
 
             // Tink does not take a fixed ephemeral key, so what it seals is only compared by opening it.
             val key = answerKey(case.answerPrivateKey)
-            assertEquals(name, case.returned, openApproval(case.kind, key, hash, case.sealedApproval))
-            val sealed = sealApproval(key, hash, join(byteArrayOf(case.kind.firstByte).toByteString(), case.returned))
+            assertEquals(name, case.answer, openApproval(case.kind, key, hash, case.sealedApproval))
+            assertTrue(name, case.answer.substring(1).startsWith(case.returned))
+            val sealed = sealApproval(key, hash, case.answer)
             assertEquals(name, case.sealedApproval.size, sealed.size)
-            assertEquals(name, case.returned, openApproval(case.kind, key, hash, sealed))
+            assertEquals(name, case.answer, openApproval(case.kind, key, hash, sealed))
 
             val public = X25519.publicFromPrivate(case.answerPrivateKey.toByteArray()).toByteString()
             assertEquals(name, public, loadApprovalRequest(case.requestBytes).answer_key)
@@ -348,6 +369,22 @@ class ConformanceTest {
         val counts = refused.run { listOf(opened, oaep, signatures, approvals) }.map { it.size }
         assertTrue(counts.all { it > 0 })
         println("$counts refused plaintexts, OAEP settings, signatures and approvals")
+    }
+
+    // ---- The backup password ----
+
+    @Test
+    fun backupPasswordsAreReadAndJudgedAlike() {
+        val cases = vectors<List<PasswordVector>>("backup-password.json")
+        assertTrue(cases.any { it.bits >= MIN_BACKUP_PASSWORD_BITS })
+        for (case in cases) {
+            assertEquals(case.canonical, canonicalBackupPassword(case.typed))
+            assertEquals(case.canonical, canonicalBackupPassword(case.canonical))
+            assertEquals(case.typed, case.isTypable, isTypable(case.typed))
+            assertEquals(case.typed, case.bits, backupPasswordBits(case.typed))
+        }
+        assertTrue(backupPasswordBits(GENERATED_WORDS.takeLast(6).joinToString(" ")) >= MIN_BACKUP_PASSWORD_BITS)
+        println("${cases.size} passwords")
     }
 
     // ---- Frames and pairing ----

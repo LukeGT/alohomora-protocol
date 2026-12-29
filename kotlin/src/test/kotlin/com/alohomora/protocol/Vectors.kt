@@ -37,6 +37,7 @@ enum class Kind(
 ) {
     RELEASE(1),
     DECISION(2),
+    NEW_PASSWORD(3),
 }
 
 @Serializable
@@ -77,6 +78,7 @@ class ApprovalVector(
     val signedText: Hex,
     val hostSignature: Hex,
     val returned: Hex,
+    val answer: Hex,
     val answerPrivateKey: Hex,
     val ephemeralIkm: Hex,
     val sealedApproval: Hex,
@@ -128,6 +130,14 @@ class RefusedMessage(
     val type: String,
     val compressed: Hex,
     val reason: RefusalReason,
+)
+
+@Serializable
+class PasswordVector(
+    val typed: String,
+    val canonical: String,
+    val isTypable: Boolean,
+    val bits: Int,
 )
 
 @Serializable

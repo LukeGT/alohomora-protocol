@@ -1524,9 +1524,9 @@
     "reason": "DUPLICATE"
   },
   {
-    "name": "ApprovalRequest with confirm_pairing and sudo",
+    "name": "ApprovalRequest with confirm_pairing and set_backup_password",
     "type": "ApprovalRequest",
-    "compressed": "e352381270f4c65ab992fd7f672aff3cfd659ee26a564bb78e7661e3b6d8e8cb15f9acaf041a6e4cfbbbca44a2e1ee6d46a53a8e17ec42ac893999c9a952ea1c931485588a4b53f2a564b8a440b442496aaa827e6a49b27e6a45626e414eaa5e727e5e9a940ec70b052196a4c4e20c29762e565d104349824b443f233f37551f6c967e52669e3e485c80514a92835188bdb8b2b8243537458a878b4bbf182499999759a2c0a8a570a43344acefcdd60bdbea7cf4a3974bb9fcd5d99523a92064f9d0e4e5fbd5cfdb382e313204310000",
+    "compressed": "e352381270f4c65ab992fd7f672aff3cfd659ee26a564bb78e7661e3b6d8e8cb15f9acaf041a6e4cfbbbca44a2e1ee6d46a53a8e17ec42ac893999c9a952ea1c931485588a4b53f2a564b8a440b442496aaa827e6a49b27e6a45626e414eaa5e727e5e9a940ec70b052196a4c4e20c29762e565d104349824b443f233f37551f6c967e52669e3e485c80514a92835188bdb8b2b8243537458a878b4bbf182499999759a2c0a8a570a43344acefcdd60bdbea7cf4a3974bb9fcd5d99523a92064f9d0e4e5fbd5cfdb382e3132dc62640000",
     "reason": "DUPLICATE"
   },
   {
@@ -1539,6 +1539,30 @@
     "name": "ApprovalRequest.confirm_pairing with unknown group",
     "type": "ApprovalRequest",
     "compressed": "e352381270f4c65ab992fd7f672aff3cfd659ee26a564bb78e7661e3b6d8e8cb15f9acaf041a6e4cfbbbca44a2e1ee6d46a53a8e17ec42ac893999c9a952ea1c931485588a4b53f2a564b8a440b442496aaa827e6a49b27e6a45626e414eaa5e727e5e9a940ec70b052196a4c4e20c29762e565d104349824b443f233f37551f6c967e52669e3e485c80514a92835188bdb8b2b8243537458a878b4bbf182499999759a2c0a8a570a43344acefcdd60bdbea7cf4a3974bb9fcd5d99523a92064f9d0e4e5fbd5cfdb382e31b2fcaeff530f00",
+    "reason": "UNKNOWN_FIELD"
+  },
+  {
+    "name": "ApprovalRequest with set_backup_password twice",
+    "type": "ApprovalRequest",
+    "compressed": "e352087ffaa23cf29283c69f9ebcfb316d371efebaa0f8ff7aa2b3e2e59dddb777ef39bd5ca0e1c6b4bfab4c241aeede6654aae378c12ec49a9893999c2aa5ce31495188a5b834255f4a864b0a442b94a4a62ae8a79624eba75624e616e4a4ea25e7e7a549e970bc501062494a2cce9062e762d505319424b844f433f27353f5c166e92765e6e983c40518a524391885d88b2b8b4b527353a478b8b8f48b4192997999250a8c5a0a12a7e62a2de82b48b3f3087ded78e489db15a10bffcfad6edcb06065c264e6da6579b71819800800",
+    "reason": "DUPLICATE"
+  },
+  {
+    "name": "ApprovalRequest with set_backup_password and sudo",
+    "type": "ApprovalRequest",
+    "compressed": "e352087ffaa23cf29283c69f9ebcfb316d371efebaa0f8ff7aa2b3e2e59dddb777ef39bd5ca0e1c6b4bfab4c241aeede6654aae378c12ec49a9893999c2aa5ce31495188a5b834255f4a864b0a442b94a4a62ae8a79624eba75624e616e4a4ea25e7e7a549e970bc501062494a2cce9062e762d505319424b844f433f27353f5c166e92765e6e983c40518a524391885d88b2b8b4b527353a478b8b8f48b4192997999250a8c5a0a12a7e62a2de82b48b3f3087ded78e489db15a10bffcfad6edcb06065c264e6da6579b71819821800",
+    "reason": "DUPLICATE"
+  },
+  {
+    "name": "ApprovalRequest.set_backup_password with unknown field",
+    "type": "ApprovalRequest",
+    "compressed": "e352087ffaa23cf29283c69f9ebcfb316d371efebaa0f8ff7aa2b3e2e59dddb777ef39bd5ca0e1c6b4bfab4c241aeede6654aae378c12ec49a9893999c2aa5ce31495188a5b834255f4a864b0a442b94a4a62ae8a79624eba75624e616e4a4ea25e7e7a549e970bc501062494a2cce9062e762d505319424b844f433f27353f5c166e92765e6e983c40518a524391885d88b2b8b4b527353a478b8b8f48b4192997999250a8c5a0a12a7e62a2de82b48b3f3087ded78e489db15a10bffcfad6edcb06065c264e6da6579b718997fd4330200",
+    "reason": "UNKNOWN_FIELD"
+  },
+  {
+    "name": "ApprovalRequest.set_backup_password with unknown group",
+    "type": "ApprovalRequest",
+    "compressed": "e352087ffaa23cf29283c69f9ebcfb316d371efebaa0f8ff7aa2b3e2e59dddb777ef39bd5ca0e1c6b4bfab4c241aeede6654aae378c12ec49a9893999c2aa5ce31495188a5b834255f4a864b0a442b94a4a62ae8a79624eba75624e616e4a4ea25e7e7a549e970bc501062494a2cce9062e762d505319424b844f433f27353f5c166e92765e6e983c40518a524391885d88b2b8b4b527353a478b8b8f48b4192997999250a8c5a0a12a7e62a2de82b48b3f3087ded78e489db15a10bffcfad6edcb06065c264e6da6579b718597ed7ffa90700",
     "reason": "UNKNOWN_FIELD"
   },
   {
@@ -2337,6 +2361,18 @@
     "name": "PhoneMessage.answer with sealed_approval of 110 bytes",
     "type": "PhoneMessage",
     "compressed": "e39ac4c8a5c09e3aa5c6baff089ffd8bee5cede99383347ab2e3dcdc97f46cf398ab98e19e922a94c740570000",
+    "reason": "LENGTH"
+  },
+  {
+    "name": "PhoneMessage.answer with sealed_approval of 366 bytes",
+    "type": "PhoneMessage",
+    "compressed": "e39acccca5c09e3aa5c6baff089ffd8bee5cede99383347ab2e3dcdc97f46cf398ab98e19e922af48e896114d0110000",
+    "reason": "LENGTH"
+  },
+  {
+    "name": "PhoneMessage.answer with sealed_approval of 368 bytes",
+    "type": "PhoneMessage",
+    "compressed": "e39acacca5c09e3aa5c6baff089ffd8bee5cede99383347ab2e3dcdc97f46cf398ab98e19e922af481896114d0150000",
     "reason": "LENGTH"
   },
   {
