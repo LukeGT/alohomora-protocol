@@ -8,7 +8,7 @@ mod backup_password;
 mod load;
 
 pub use backup_password::{
-    backup_password_bits, canonical_backup_password, MAX_BACKUP_PASSWORD_BYTES, MIN_BACKUP_PASSWORD_BITS,
+    backup_password_bits, canonical_backup_password, is_typable, MAX_BACKUP_PASSWORD_BYTES, MIN_BACKUP_PASSWORD_BITS,
 };
 pub use load::{load, LoadError, MAX_MESSAGE_BYTES};
 

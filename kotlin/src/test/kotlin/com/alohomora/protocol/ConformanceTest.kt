@@ -380,6 +380,7 @@ class ConformanceTest {
         for (case in cases) {
             assertEquals(case.canonical, canonicalBackupPassword(case.typed))
             assertEquals(case.canonical, canonicalBackupPassword(case.canonical))
+            assertEquals(case.typed, case.isTypable, isTypable(case.typed))
             assertEquals(case.typed, case.bits, backupPasswordBits(case.typed))
         }
         assertTrue(backupPasswordBits(GENERATED_WORDS.takeLast(6).joinToString(" ")) >= MIN_BACKUP_PASSWORD_BITS)

@@ -136,6 +136,7 @@ class RefusedMessage(
 class PasswordVector(
     val typed: String,
     val canonical: String,
+    val isTypable: Boolean,
     val bits: Int,
 )
 

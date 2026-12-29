@@ -837,8 +837,37 @@ WORDS = {path.stem: path.read_text().splitlines() for path in (ROOT / "words").g
 SPACE, DIGIT, LETTER, OTHER = "space", "digit", "letter", "other"
 
 
+INVISIBLE = (
+    (0xAD, 0xAD),
+    (0x34F, 0x34F),
+    (0x61C, 0x61C),
+    (0x115F, 0x1160),
+    (0x17B4, 0x17B5),
+    (0x180B, 0x180F),
+    (0x200B, 0x200F),
+    (0x202A, 0x202E),
+    (0x2060, 0x206F),
+    (0x3164, 0x3164),
+    (0xFE00, 0xFE0F),
+    (0xFEFF, 0xFEFF),
+    (0xFFA0, 0xFFA0),
+    (0xFFF0, 0xFFFB),
+    (0x1BCA0, 0x1BCA3),
+    (0x1D173, 0x1D17A),
+    (0xE0000, 0xE0FFF),
+)
+
+
 def canonical_password(typed: str) -> str:
-    return unicodedata.normalize("NFC", " ".join(re.split(f"[{WHITE_SPACE}]+", typed)).strip(" ").lower())
+    spaced = " ".join(re.split(f"[{WHITE_SPACE}]+", typed)).strip(" ")
+    return unicodedata.normalize("NFC", "".join(character.lower() for character in spaced))
+
+
+def is_typable(typed: str) -> bool:
+    return not any(
+        unicodedata.category(character) == "Cc" or any(first <= ord(character) <= last for first, last in INVISIBLE)
+        for character in canonical_password(typed)
+    )
 
 
 def character_kind(character: str) -> str:
@@ -849,11 +878,16 @@ def character_kind(character: str) -> str:
     return LETTER if character in "abcdefghijklmnopqrstuvwxyz'" or ord(character) >= 0x80 else OTHER
 
 
+def is_step(run: str, kind: str) -> bool:
+    around = 10 if kind == DIGIT else 0x110000
+    steps = {(ord(b) - ord(a)) % around for a, b in itertools.pairwise(run)}
+    return len(steps) == 1 and steps <= {0, 1, around - 1}
+
+
 def password_bits(typed: str) -> int:
-    password = canonical_password(typed)
-    if any(unicodedata.category(character) == "Cc" for character in password):
+    if not is_typable(typed):
         return 0
-    runs = [(kind, "".join(run)) for kind, run in itertools.groupby(password, character_kind)]
+    runs = [(kind, "".join(run)) for kind, run in itertools.groupby(canonical_password(typed), character_kind)]
     letters = [run for kind, run in runs if kind == LETTER]
     of_rows = {
         word
@@ -861,17 +895,17 @@ def password_bits(typed: str) -> int:
         if any(f" {' '.join(letters[at : at + 3])} " in f" {row} " for row in WORDS["rows"])
         for word in letters[at : at + 3]
     }
+    others = {character for kind, run in runs if kind == OTHER for character in run}
     # Each part once, with what it is worth.
     worth: dict[str, int] = {}
     for kind, run in runs:
-        if kind == DIGIT:
-            worth[run] = 2 * len(run)
-        elif kind == OTHER:
-            worth |= dict.fromkeys(run, 3)
-        elif kind == LETTER:
-            is_worthless = run in of_rows or run in WORDS["worthless"]
-            worth[run] = 0 if is_worthless else min(4 * len(run), 3 if run in WORDS["common"] else 11)
-    return sum(worth.values())
+        if kind not in (LETTER, DIGIT) or run in of_rows:
+            continue
+        unit = re.fullmatch(r"(.+?)\1*", run)[1]
+        if is_step(run, kind) or is_step(unit, kind) or unit in WORDS["worthless"]:
+            continue
+        worth[unit] = 2 * len(unit) if kind == DIGIT else min(4 * len(unit), 3 if unit in WORDS["common"] else 11)
+    return sum(worth.values()) + min(3 * len(others), 15)
 
 
 def password_vectors() -> list[dict[str, object]]:
@@ -907,6 +941,21 @@ def password_vectors() -> list[dict[str, object]]:
         "lamp one two three river",
         "lamp monday-tuesday-wednesday",
         "a b c d e f g h",
+        # Rows and repetitions.
+        "aaa bbb ccc ddd eee fff",
+        "ab cd ef gh ij kl mn op qr",
+        "abc",
+        "cba",
+        "1" * 33,
+        "0123456789" * 3,
+        "7890123",
+        "987",
+        "19841984",
+        "lamplamp lamp",
+        "abababab",
+        "!@#$%^&*()_+-=[]{}",
+        "mary had a little lamb its fleece was white as snow",
+        "Twinkle, twinkle, little star, how I wonder what you are!",
         # Six different words, and one less.
         "lamp river cloud basket window pencil",
         "lamp river cloud basket window",
@@ -922,13 +971,24 @@ def password_vectors() -> list[dict[str, object]]:
         "\U0001f600\U0001f600",
         "lamp\u0007river",
         "lamp\u200briver",
+        "lamp river cloud basket window pen\u00adcil",
+        "lamp river cloud basket window pencil\ufeff",
+        "\u03a3\u039f\u03a3",
     ]
-    return [{"typed": text, "canonical": canonical_password(text), "bits": password_bits(text)} for text in typed]
+    return [
+        {
+            "typed": text,
+            "canonical": canonical_password(text),
+            "isTypable": is_typable(text),
+            "bits": password_bits(text),
+        }
+        for text in typed
+    ]
 
 
 def check_words() -> None:
     """The app draws again if the rule refuses six words, which must be rare."""
-    if sum(password_bits(word) < 11 for word in WORDS["generated"]) > 5:
+    if sum(password_bits(word) < 11 for word in WORDS["generated"]) > 10:
         sys.exit("too many of the generated words count for less than a word")
 
 

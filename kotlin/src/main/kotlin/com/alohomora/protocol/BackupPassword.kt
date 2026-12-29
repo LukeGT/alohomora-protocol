@@ -36,11 +36,48 @@ private val WHITE_SPACE =
 /**
  * The one form in which a backup password counts, so that it works however it is typed: words with one space between
  * them, in lower case, in NFC. The host makes this by itself. The app sends what was typed.
+ *
+ * Java cannot wipe a string. So call these functions as seldom as possible, and keep no result.
  */
 fun canonicalBackupPassword(typed: String): String {
     val words = typed.split(WHITE_SPACE).filter { it.isNotEmpty() }
-    return Normalizer.normalize(words.joinToString(" ").lowercase(Locale.ROOT), Normalizer.Form.NFC)
+    val lower = StringBuilder()
+    // One by one, since Java treats a sigma at the end of a word in its own way.
+    words.joinToString(" ").codePoints().forEach { lower.append(Character.toString(it).lowercase(Locale.ROOT)) }
+    return Normalizer.normalize(lower, Normalizer.Form.NFC)
 }
+
+/**
+ * Whether somebody who sees this text could type it: not with a control character, nor with one that is invisible.
+ * White space is no obstacle.
+ */
+fun isTypable(typed: String): Boolean =
+    canonicalBackupPassword(typed).codePoints().noneMatch { Character.isISOControl(it) || isInvisible(it) }
+
+/** Unicode's Default_Ignorable_Code_Point, written out, because it differs between versions. */
+private fun isInvisible(character: Int): Boolean =
+    when (character) {
+        0xAD,
+        0x34F,
+        0x61C,
+        in 0x115F..0x1160,
+        in 0x17B4..0x17B5,
+        in 0x180B..0x180F,
+        in 0x200B..0x200F,
+        in 0x202A..0x202E,
+        in 0x2060..0x206F,
+        0x3164,
+        in 0xFE00..0xFE0F,
+        0xFEFF,
+        0xFFA0,
+        in 0xFFF0..0xFFFB,
+        in 0x1BCA0..0x1BCA3,
+        in 0x1D173..0x1D17A,
+        in 0xE0000..0xE0FFF,
+        -> true
+
+        else -> false
+    }
 
 private enum class CharacterKind {
     SPACE,
@@ -82,15 +119,36 @@ private fun runs(password: String): List<Run> {
     }
 }
 
+/** For everything that is neither a letter nor a digit, or a row of keys would do. */
+private const val MOST_FOR_OTHERS = 15
+
+/** The shortest part that makes the run if it is repeated. */
+private fun Run.unit(): Run {
+    val characters = text.codePoints().toArray()
+    val size = (1..characters.size).first { size -> characters.indices.all { characters[it] == characters[it % size] } }
+    return if (characters.size % size == 0) Run(kind, String(characters, 0, size)) else this
+}
+
+/** Whether each character is the one after, or before, or the same as the last: "abc", "321". 0 follows 9. */
+private fun Run.isStep(): Boolean {
+    val around = if (kind == CharacterKind.DIGIT) 10 else 0x110000
+    val steps =
+        text
+            .codePoints()
+            .toArray()
+            .toList()
+            .zipWithNext { a, b -> (b - a).mod(around) }
+    return steps.isNotEmpty() && listOf(0, 1, around - 1).any { step -> steps.all { it == step } }
+}
+
 /**
  * A rule of thumb for how hard a password is to guess. A run of letters is a word, however long, and digits are part of
- * a birthday. What is there twice counts once. The host refuses less than [MIN_BACKUP_PASSWORD_BITS].
+ * a birthday. What is there twice counts once, and rows such as "abc" or "111" not at all. 0 if nobody can type it. The
+ * host refuses less than [MIN_BACKUP_PASSWORD_BITS].
  */
 fun backupPasswordBits(typed: String): Int {
-    val password = canonicalBackupPassword(typed)
-    // Nobody can type it.
-    if (password.any { it.isISOControl() }) return 0
-    val runs = runs(password)
+    if (!isTypable(typed)) return 0
+    val runs = runs(canonicalBackupPassword(typed))
     val words = runs.filter { it.kind == CharacterKind.LETTER }.map { it.text }
     // The words of every row that the password has a part of.
     val ofRows =
@@ -100,32 +158,16 @@ fun backupPasswordBits(typed: String): Int {
             .flatten()
             .toSet()
     val seen = mutableSetOf<String>()
-
-    fun count(
-        part: String,
-        bits: Int,
-    ) = if (seen.add(part)) bits else 0
-    return runs.sumOf { run ->
-        when (run.kind) {
-            CharacterKind.SPACE -> {
-                0
-            }
-
-            CharacterKind.DIGIT -> {
-                count(run.text, 2 * run.length)
-            }
-
-            CharacterKind.LETTER -> {
-                if (run.text in ofRows || run.text in WORTHLESS) {
-                    0
-                } else {
-                    count(run.text, minOf(4 * run.length, if (run.text in COMMON) 3 else 11))
-                }
-            }
-
-            CharacterKind.OTHER -> {
-                run.text.sumOf { count(it.toString(), 3) }
+    val others = runs.filter { it.kind == CharacterKind.OTHER }.flatMap { it.text.toList() }.distinct()
+    val bits =
+        runs.filter { it.kind == CharacterKind.LETTER || it.kind == CharacterKind.DIGIT }.sumOf { run ->
+            val unit = run.unit()
+            when {
+                run.text in ofRows || run.isStep() || unit.isStep() || !seen.add(unit.text) -> 0
+                unit.kind == CharacterKind.DIGIT -> 2 * unit.length
+                unit.text in WORTHLESS -> 0
+                else -> minOf(4 * unit.length, if (unit.text in COMMON) 3 else 11)
             }
         }
-    }
+    return bits + minOf(3 * others.size, MOST_FOR_OTHERS)
 }

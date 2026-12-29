@@ -3,8 +3,8 @@
 use std::{convert::Infallible, fs, io::Read, path::PathBuf};
 
 use alohomora_protocol::{
-    backup_password_bits, canonical_backup_password, load, ApprovalRequest, HostMessage, LoadError, PairingOffer,
-    PhoneMessage, Registration, MAX_BACKUP_PASSWORD_BYTES, MAX_MESSAGE_BYTES, MIN_BACKUP_PASSWORD_BITS,
+    backup_password_bits, canonical_backup_password, is_typable, load, ApprovalRequest, HostMessage, LoadError,
+    PairingOffer, PhoneMessage, Registration, MAX_BACKUP_PASSWORD_BYTES, MAX_MESSAGE_BYTES, MIN_BACKUP_PASSWORD_BITS,
 };
 use flate2::{bufread::DeflateDecoder, write::DeflateEncoder, Compression};
 use hkdf::Hkdf;
@@ -576,13 +576,21 @@ fn backup_passwords_are_read_and_judged_alike() {
     struct Password {
         typed: String,
         canonical: String,
+        #[serde(rename = "isTypable")]
+        is_typable: bool,
         bits: u32,
     }
     let cases: Vec<Password> = vectors("backup-password.json");
     assert!(cases.iter().any(|case| case.bits >= MIN_BACKUP_PASSWORD_BITS));
-    for Password { typed, canonical, bits } in &cases {
-        assert_eq!(canonical_backup_password(typed), *canonical);
-        assert_eq!(canonical_backup_password(canonical), *canonical);
+    for case in &cases {
+        let Password {
+            typed, canonical, bits, ..
+        } = case;
+        assert_eq!(*canonical_backup_password(typed), *canonical);
+        assert_eq!(*canonical_backup_password(canonical), *canonical);
+        assert_eq!(is_typable(typed), case.is_typable, "{typed:?}");
+        // It never moved, which would have left a copy.
+        assert!(canonical.len() <= 4 * typed.len());
         assert_eq!(backup_password_bits(typed), *bits, "{typed:?}");
     }
     println!("{} passwords", cases.len());
