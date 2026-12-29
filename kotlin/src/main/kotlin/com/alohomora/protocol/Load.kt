@@ -225,6 +225,12 @@ private fun Sudo.check() {
     changeable_files.forEach { path(it, "Sudo.changeable_files") }
     atMost(8, input_writers.size, "Sudo.input_writers")
     input_writers.forEach { it.check() }
+    omitted_arguments?.check()
+}
+
+private fun OmittedArguments.check() {
+    knownFieldsOnly()
+    length(list_hash, "OmittedArguments.list_hash", 32)
 }
 
 private fun CreateCollection.check() {

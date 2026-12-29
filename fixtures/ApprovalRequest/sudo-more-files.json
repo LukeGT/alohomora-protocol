@@ -1,0 +1,688 @@
+{
+  "requestId": "qkCIDgKOHh6z64UdcCPMZfe2EUrfF9vQoBwBKCKOvyc=",
+  "createdAtUnixMs": "1798243200000",
+  "lifetimeMs": 3600000,
+  "requester": {
+    "uid": 1000,
+    "username": "alice",
+    "chain": [
+      {
+        "pid": 4242,
+        "comm": "sudo",
+        "commandLine": {
+          "start": "c3VkbyB0ZWUgL2V0Yy9leGFtcGxlLmNvbmY="
+        }
+      },
+      {
+        "pid": 4200,
+        "comm": "bash",
+        "commandLine": {
+          "start": "LWJhc2g="
+        },
+        "spoof": {
+          "realExecutable": "L2hvbWUvYWxpY2UvYmluL2Jhc2g=",
+          "argumentsMoved": true
+        }
+      },
+      {
+        "pid": 1,
+        "comm": "systemd",
+        "commandLine": {
+          "start": "L3NiaW4vaW5pdA=="
+        }
+      }
+    ],
+    "chainEnd": "ROOT"
+  },
+  "answerKey": "sGk8sExaoUy383O0NhDKandlUm+CCN9BjVuSBHlfVmA=",
+  "sudo": {
+    "argv": [
+      {
+        "start": "c3Vkbw=="
+      },
+      {
+        "start": "cm0="
+      },
+      {
+        "start": "MC5sb2c="
+      },
+      {
+        "start": "MS5sb2c="
+      },
+      {
+        "start": "Mi5sb2c="
+      },
+      {
+        "start": "My5sb2c="
+      },
+      {
+        "start": "NC5sb2c="
+      },
+      {
+        "start": "NS5sb2c="
+      },
+      {
+        "start": "Ni5sb2c="
+      },
+      {
+        "start": "Ny5sb2c="
+      },
+      {
+        "start": "OC5sb2c="
+      },
+      {
+        "start": "OS5sb2c="
+      },
+      {
+        "start": "MTAubG9n"
+      },
+      {
+        "start": "MTEubG9n"
+      },
+      {
+        "start": "MTIubG9n"
+      },
+      {
+        "start": "MTMubG9n"
+      },
+      {
+        "start": "MTQubG9n"
+      },
+      {
+        "start": "MTUubG9n"
+      },
+      {
+        "start": "MTYubG9n"
+      },
+      {
+        "start": "MTcubG9n"
+      },
+      {
+        "start": "MTgubG9n"
+      },
+      {
+        "start": "MTkubG9n"
+      },
+      {
+        "start": "MjAubG9n"
+      },
+      {
+        "start": "MjEubG9n"
+      },
+      {
+        "start": "MjIubG9n"
+      },
+      {
+        "start": "MjMubG9n"
+      },
+      {
+        "start": "MjQubG9n"
+      },
+      {
+        "start": "MjUubG9n"
+      },
+      {
+        "start": "MjYubG9n"
+      },
+      {
+        "start": "MjcubG9n"
+      },
+      {
+        "start": "MjgubG9n"
+      },
+      {
+        "start": "MjkubG9n"
+      },
+      {
+        "start": "MzAubG9n"
+      },
+      {
+        "start": "MzEubG9n"
+      },
+      {
+        "start": "MzIubG9n"
+      },
+      {
+        "start": "MzMubG9n"
+      },
+      {
+        "start": "MzQubG9n"
+      },
+      {
+        "start": "MzUubG9n"
+      },
+      {
+        "start": "MzYubG9n"
+      },
+      {
+        "start": "MzcubG9n"
+      },
+      {
+        "start": "MzgubG9n"
+      },
+      {
+        "start": "MzkubG9n"
+      },
+      {
+        "start": "NDAubG9n"
+      },
+      {
+        "start": "NDEubG9n"
+      },
+      {
+        "start": "NDIubG9n"
+      },
+      {
+        "start": "NDMubG9n"
+      },
+      {
+        "start": "NDQubG9n"
+      },
+      {
+        "start": "NDUubG9n"
+      },
+      {
+        "start": "NDYubG9n"
+      },
+      {
+        "start": "NDcubG9n"
+      },
+      {
+        "start": "NDgubG9n"
+      },
+      {
+        "start": "NDkubG9n"
+      },
+      {
+        "start": "NTAubG9n"
+      },
+      {
+        "start": "NTEubG9n"
+      },
+      {
+        "start": "NTIubG9n"
+      },
+      {
+        "start": "NTMubG9n"
+      },
+      {
+        "start": "NTQubG9n"
+      },
+      {
+        "start": "NTUubG9n"
+      },
+      {
+        "start": "NTYubG9n"
+      },
+      {
+        "start": "NTcubG9n"
+      },
+      {
+        "start": "NTgubG9n"
+      },
+      {
+        "start": "NTkubG9n"
+      },
+      {
+        "start": "NjAubG9n"
+      },
+      {
+        "start": "NjEubG9n"
+      },
+      {
+        "start": "NjIubG9n"
+      },
+      {
+        "start": "NjMubG9n"
+      },
+      {
+        "start": "NjQubG9n"
+      },
+      {
+        "start": "NjUubG9n"
+      },
+      {
+        "start": "NjYubG9n"
+      },
+      {
+        "start": "NjcubG9n"
+      },
+      {
+        "start": "NjgubG9n"
+      },
+      {
+        "start": "NjkubG9n"
+      },
+      {
+        "start": "NzAubG9n"
+      },
+      {
+        "start": "NzEubG9n"
+      },
+      {
+        "start": "NzIubG9n"
+      },
+      {
+        "start": "NzMubG9n"
+      },
+      {
+        "start": "NzQubG9n"
+      },
+      {
+        "start": "NzUubG9n"
+      },
+      {
+        "start": "NzYubG9n"
+      },
+      {
+        "start": "NzcubG9n"
+      },
+      {
+        "start": "NzgubG9n"
+      },
+      {
+        "start": "NzkubG9n"
+      },
+      {
+        "start": "ODAubG9n"
+      },
+      {
+        "start": "ODEubG9n"
+      },
+      {
+        "start": "ODIubG9n"
+      },
+      {
+        "start": "ODMubG9n"
+      },
+      {
+        "start": "ODQubG9n"
+      },
+      {
+        "start": "ODUubG9n"
+      },
+      {
+        "start": "ODYubG9n"
+      },
+      {
+        "start": "ODcubG9n"
+      },
+      {
+        "start": "ODgubG9n"
+      },
+      {
+        "start": "ODkubG9n"
+      },
+      {
+        "start": "OTAubG9n"
+      },
+      {
+        "start": "OTEubG9n"
+      },
+      {
+        "start": "OTIubG9n"
+      },
+      {
+        "start": "OTMubG9n"
+      },
+      {
+        "start": "OTQubG9n"
+      },
+      {
+        "start": "OTUubG9n"
+      },
+      {
+        "start": "OTYubG9n"
+      },
+      {
+        "start": "OTcubG9n"
+      },
+      {
+        "start": "OTgubG9n"
+      },
+      {
+        "start": "OTkubG9n"
+      },
+      {
+        "start": "MTAwLmxvZw=="
+      },
+      {
+        "start": "MTAxLmxvZw=="
+      },
+      {
+        "start": "MTAyLmxvZw=="
+      },
+      {
+        "start": "MTAzLmxvZw=="
+      },
+      {
+        "start": "MTA0LmxvZw=="
+      },
+      {
+        "start": "MTA1LmxvZw=="
+      },
+      {
+        "start": "MTA2LmxvZw=="
+      },
+      {
+        "start": "MTA3LmxvZw=="
+      },
+      {
+        "start": "MTA4LmxvZw=="
+      },
+      {
+        "start": "MTA5LmxvZw=="
+      },
+      {
+        "start": "MTEwLmxvZw=="
+      },
+      {
+        "start": "MTExLmxvZw=="
+      },
+      {
+        "start": "MTEyLmxvZw=="
+      },
+      {
+        "start": "MTEzLmxvZw=="
+      },
+      {
+        "start": "MTE0LmxvZw=="
+      },
+      {
+        "start": "MTE1LmxvZw=="
+      },
+      {
+        "start": "MTE2LmxvZw=="
+      },
+      {
+        "start": "MTE3LmxvZw=="
+      },
+      {
+        "start": "MTE4LmxvZw=="
+      },
+      {
+        "start": "MTE5LmxvZw=="
+      },
+      {
+        "start": "MTIwLmxvZw=="
+      },
+      {
+        "start": "MTIxLmxvZw=="
+      },
+      {
+        "start": "MTIyLmxvZw=="
+      },
+      {
+        "start": "MTIzLmxvZw=="
+      },
+      {
+        "start": "MTI0LmxvZw=="
+      },
+      {
+        "start": "MTI1LmxvZw=="
+      },
+      {
+        "start": "MTI2LmxvZw=="
+      },
+      {
+        "start": "MTI3LmxvZw=="
+      },
+      {
+        "start": "MTI4LmxvZw=="
+      },
+      {
+        "start": "MTI5LmxvZw=="
+      },
+      {
+        "start": "MTMwLmxvZw=="
+      },
+      {
+        "start": "MTMxLmxvZw=="
+      },
+      {
+        "start": "MTMyLmxvZw=="
+      },
+      {
+        "start": "MTMzLmxvZw=="
+      },
+      {
+        "start": "MTM0LmxvZw=="
+      },
+      {
+        "start": "MTM1LmxvZw=="
+      },
+      {
+        "start": "MTM2LmxvZw=="
+      },
+      {
+        "start": "MTM3LmxvZw=="
+      },
+      {
+        "start": "MTM4LmxvZw=="
+      },
+      {
+        "start": "MTM5LmxvZw=="
+      },
+      {
+        "start": "MTQwLmxvZw=="
+      },
+      {
+        "start": "MTQxLmxvZw=="
+      },
+      {
+        "start": "MTQyLmxvZw=="
+      },
+      {
+        "start": "MTQzLmxvZw=="
+      },
+      {
+        "start": "MTQ0LmxvZw=="
+      },
+      {
+        "start": "MTQ1LmxvZw=="
+      },
+      {
+        "start": "MTQ2LmxvZw=="
+      },
+      {
+        "start": "MTQ3LmxvZw=="
+      },
+      {
+        "start": "MTQ4LmxvZw=="
+      },
+      {
+        "start": "MTQ5LmxvZw=="
+      },
+      {
+        "start": "MTUwLmxvZw=="
+      },
+      {
+        "start": "MTUxLmxvZw=="
+      },
+      {
+        "start": "MTUyLmxvZw=="
+      },
+      {
+        "start": "MTUzLmxvZw=="
+      },
+      {
+        "start": "MTU0LmxvZw=="
+      },
+      {
+        "start": "MTU1LmxvZw=="
+      },
+      {
+        "start": "MTU2LmxvZw=="
+      },
+      {
+        "start": "MTU3LmxvZw=="
+      },
+      {
+        "start": "MTU4LmxvZw=="
+      },
+      {
+        "start": "MTU5LmxvZw=="
+      },
+      {
+        "start": "MTYwLmxvZw=="
+      },
+      {
+        "start": "MTYxLmxvZw=="
+      },
+      {
+        "start": "MTYyLmxvZw=="
+      },
+      {
+        "start": "MTYzLmxvZw=="
+      },
+      {
+        "start": "MTY0LmxvZw=="
+      },
+      {
+        "start": "MTY1LmxvZw=="
+      },
+      {
+        "start": "MTY2LmxvZw=="
+      },
+      {
+        "start": "MTY3LmxvZw=="
+      },
+      {
+        "start": "MTY4LmxvZw=="
+      },
+      {
+        "start": "MTY5LmxvZw=="
+      },
+      {
+        "start": "MTcwLmxvZw=="
+      },
+      {
+        "start": "MTcxLmxvZw=="
+      },
+      {
+        "start": "MTcyLmxvZw=="
+      },
+      {
+        "start": "MTczLmxvZw=="
+      },
+      {
+        "start": "MTc0LmxvZw=="
+      },
+      {
+        "start": "MTc1LmxvZw=="
+      },
+      {
+        "start": "MTc2LmxvZw=="
+      },
+      {
+        "start": "MTc3LmxvZw=="
+      },
+      {
+        "start": "MTc4LmxvZw=="
+      },
+      {
+        "start": "MTc5LmxvZw=="
+      },
+      {
+        "start": "MTgwLmxvZw=="
+      },
+      {
+        "start": "MTgxLmxvZw=="
+      },
+      {
+        "start": "MTgyLmxvZw=="
+      },
+      {
+        "start": "MTgzLmxvZw=="
+      },
+      {
+        "start": "MTg0LmxvZw=="
+      },
+      {
+        "start": "MTg1LmxvZw=="
+      },
+      {
+        "start": "MTg2LmxvZw=="
+      },
+      {
+        "start": "MTg3LmxvZw=="
+      },
+      {
+        "start": "MTg4LmxvZw=="
+      },
+      {
+        "start": "MTg5LmxvZw=="
+      },
+      {
+        "start": "MTkwLmxvZw=="
+      },
+      {
+        "start": "MTkxLmxvZw=="
+      },
+      {
+        "start": "MTkyLmxvZw=="
+      },
+      {
+        "start": "MTkzLmxvZw=="
+      },
+      {
+        "start": "MTk0LmxvZw=="
+      },
+      {
+        "start": "MTk1LmxvZw=="
+      },
+      {
+        "start": "MTk2LmxvZw=="
+      },
+      {
+        "start": "MTk3LmxvZw=="
+      },
+      {
+        "start": "MTk4LmxvZw=="
+      },
+      {
+        "start": "MTk5LmxvZw=="
+      }
+    ],
+    "workingDirectory": "L2hvbWUvYWxpY2U=",
+    "standardInput": "TERMINAL",
+    "resolvedCommand": "L3Vzci9iaW4vcm0=",
+    "targetUser": "root",
+    "operation": "RUN",
+    "changeableFiles": [
+      "L2hvbWUvYWxpY2UvMC5sb2c=",
+      "L2hvbWUvYWxpY2UvMS5sb2c=",
+      "L2hvbWUvYWxpY2UvMi5sb2c=",
+      "L2hvbWUvYWxpY2UvMy5sb2c=",
+      "L2hvbWUvYWxpY2UvNC5sb2c=",
+      "L2hvbWUvYWxpY2UvNS5sb2c=",
+      "L2hvbWUvYWxpY2UvNi5sb2c=",
+      "L2hvbWUvYWxpY2UvNy5sb2c=",
+      "L2hvbWUvYWxpY2UvOC5sb2c=",
+      "L2hvbWUvYWxpY2UvOS5sb2c=",
+      "L2hvbWUvYWxpY2UvMTAubG9n",
+      "L2hvbWUvYWxpY2UvMTEubG9n",
+      "L2hvbWUvYWxpY2UvMTIubG9n",
+      "L2hvbWUvYWxpY2UvMTMubG9n",
+      "L2hvbWUvYWxpY2UvMTQubG9n",
+      "L2hvbWUvYWxpY2UvMTUubG9n",
+      "L2hvbWUvYWxpY2UvMTYubG9n",
+      "L2hvbWUvYWxpY2UvMTcubG9n",
+      "L2hvbWUvYWxpY2UvMTgubG9n",
+      "L2hvbWUvYWxpY2UvMTkubG9n",
+      "L2hvbWUvYWxpY2UvMjAubG9n",
+      "L2hvbWUvYWxpY2UvMjEubG9n",
+      "L2hvbWUvYWxpY2UvMjIubG9n",
+      "L2hvbWUvYWxpY2UvMjMubG9n",
+      "L2hvbWUvYWxpY2UvMjQubG9n",
+      "L2hvbWUvYWxpY2UvMjUubG9n",
+      "L2hvbWUvYWxpY2UvMjYubG9n",
+      "L2hvbWUvYWxpY2UvMjcubG9n",
+      "L2hvbWUvYWxpY2UvMjgubG9n",
+      "L2hvbWUvYWxpY2UvMjkubG9n",
+      "L2hvbWUvYWxpY2UvMzAubG9n",
+      "L2hvbWUvYWxpY2UvMzEubG9n"
+    ],
+    "omittedChangeableFiles": 168
+  }
+}

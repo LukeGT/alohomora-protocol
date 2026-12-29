@@ -72,7 +72,7 @@ private val SUDO =
     Shape(
         repeated = setOf(1, 12, 14, 15),
         texts = setOf(7, 8, 11),
-        messages = mapOf(1 to NO_RULES, 12 to VARIABLE, 15 to PROCESS),
+        messages = mapOf(1 to NO_RULES, 12 to VARIABLE, 15 to PROCESS, 18 to NO_RULES),
     )
 private val TARGET = Shape(repeated = setOf(4), texts = setOf(2, 3), messages = mapOf(4 to TWO_TEXTS))
 private val TARGETS = Shape(repeated = setOf(1), messages = mapOf(1 to TARGET))
