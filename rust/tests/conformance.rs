@@ -3,7 +3,8 @@
 use std::{convert::Infallible, fs, io::Read, path::PathBuf};
 
 use alohomora_protocol::{
-    load, ApprovalRequest, HostMessage, LoadError, PairingOffer, PhoneMessage, Registration, MAX_MESSAGE_BYTES,
+    backup_password_bits, canonical_backup_password, load, ApprovalRequest, HostMessage, LoadError, PairingOffer,
+    PhoneMessage, Registration, MAX_BACKUP_PASSWORD_BYTES, MAX_MESSAGE_BYTES, MIN_BACKUP_PASSWORD_BITS,
 };
 use flate2::{bufread::DeflateDecoder, write::DeflateEncoder, Compression};
 use hkdf::Hkdf;
@@ -55,10 +56,11 @@ fn vectors<T: DeserializeOwned>(name: &str) -> T {
 }
 
 #[derive(Deserialize, Clone, Copy, PartialEq, Debug)]
-#[serde(rename_all = "UPPERCASE")]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 enum Kind {
     Release,
     Decision,
+    NewPassword,
 }
 
 #[derive(Deserialize)]
@@ -117,6 +119,7 @@ struct Approval {
     signed_text: Hex,
     host_signature: Hex,
     returned: Hex,
+    answer: Hex,
     answer_private_key: Hex,
     ephemeral_ikm: Hex,
     sealed_approval: Hex,
@@ -246,6 +249,7 @@ fn first_byte(kind: Kind) -> u8 {
     match kind {
         Kind::Release => 1,
         Kind::Decision => 2,
+        Kind::NewPassword => 3,
     }
 }
 
@@ -258,7 +262,7 @@ fn body(kind: Kind, plaintext: &[u8], length: usize) -> Option<&[u8]> {
 /// What the phone returns of what its fingerprint key opened.
 fn returned(kind: Kind, opened: &[u8], request_hash: &[u8]) -> Option<Vec<u8>> {
     match kind {
-        Kind::Release => body(kind, opened, 60).map(<[u8]>::to_vec),
+        Kind::Release | Kind::NewPassword => body(Kind::Release, opened, 60).map(<[u8]>::to_vec),
         Kind::Decision => body(kind, opened, 64)
             .and_then(|body| body.strip_suffix(request_hash))
             .map(<[u8]>::to_vec),
@@ -280,7 +284,7 @@ fn approval_info(request_hash: &[u8]) -> Vec<u8> {
     [b"alohomora approval", request_hash].concat()
 }
 
-/// What the host takes from a sealed approval.
+/// What the host takes from a sealed approval: the whole plaintext, if it is as it should be.
 fn open_approval(kind: Kind, private: &[u8], request_hash: &[u8], sealed: &[u8]) -> Option<Vec<u8>> {
     let (enc, ciphertext) = sealed.split_at_checked(32)?;
     let plaintext = hpke::single_shot_open::<AesGcm256, HkdfSha256, X25519HkdfSha256>(
@@ -295,8 +299,20 @@ fn open_approval(kind: Kind, private: &[u8], request_hash: &[u8], sealed: &[u8])
     let length = match kind {
         Kind::Release => 60,
         Kind::Decision => 32,
+        Kind::NewPassword => 60 + 2 + MAX_BACKUP_PASSWORD_BYTES,
     };
-    body(kind, &plaintext, length).map(<[u8]>::to_vec)
+    let answer = body(kind, &plaintext, length)?;
+    if kind == Kind::NewPassword {
+        password(&answer[60..])?;
+    }
+    Some(plaintext)
+}
+
+fn password(field: &[u8]) -> Option<&str> {
+    let (length, rest) = field.split_first_chunk()?;
+    let (password, filler) = rest.split_at_checked(u16::from_be_bytes(*length).into())?;
+    let is_filler = filler.iter().all(|byte| *byte == 0);
+    std::str::from_utf8(password).ok().filter(|_| is_filler)
 }
 
 fn signed_text(request_hash: &[u8], opens: &[u8]) -> Vec<u8> {
@@ -485,7 +501,7 @@ fn every_step_of_every_approval_matches() {
             &OpModeS::Base,
             &X25519HkdfSha256::sk_to_pk(&private),
             &approval_info(&hash),
-            &[&[first_byte(case.kind)], &case.returned[..]].concat(),
+            &case.answer,
             b"",
             &mut FixedRng(case.ephemeral_ikm.0.clone()),
         )
@@ -496,7 +512,8 @@ fn every_step_of_every_approval_matches() {
             "{name}"
         );
         let answer = open_approval(case.kind, &case.answer_private_key, &hash, &case.sealed_approval);
-        assert_eq!(answer.unwrap(), case.returned.0, "{name}");
+        assert_eq!(answer.unwrap(), case.answer.0, "{name}");
+        assert!(case.answer[1..].starts_with(&case.returned), "{name}");
 
         let request: ApprovalRequest = load(&case.request_bytes).unwrap();
         assert_eq!(
@@ -548,6 +565,27 @@ fn what_must_be_refused_is_refused() {
     ];
     assert!(counts.iter().all(|count| *count > 0));
     println!("{counts:?} refused plaintexts, OAEP settings, signatures and approvals");
+}
+
+// ---- The backup password ----
+
+#[test]
+fn backup_passwords_are_read_and_judged_alike() {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Password {
+        typed: String,
+        canonical: String,
+        bits: u32,
+    }
+    let cases: Vec<Password> = vectors("backup-password.json");
+    assert!(cases.iter().any(|case| case.bits >= MIN_BACKUP_PASSWORD_BITS));
+    for Password { typed, canonical, bits } in &cases {
+        assert_eq!(canonical_backup_password(typed), *canonical);
+        assert_eq!(canonical_backup_password(canonical), *canonical);
+        assert_eq!(backup_password_bits(typed), *bits, "{typed:?}");
+    }
+    println!("{} passwords", cases.len());
 }
 
 // ---- Frames and pairing ----

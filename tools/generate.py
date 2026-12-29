@@ -14,12 +14,15 @@ import base64
 import hashlib
 import hmac
 import importlib
+import itertools
 import json
 import math
+import re
 import shutil
 import struct
 import sys
 import tempfile
+import unicodedata
 import zlib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
@@ -195,8 +198,9 @@ def deflate(data: bytes) -> bytes:
 
 # ---- The formulas of the specification ----
 
-RELEASE, DECISION = "RELEASE", "DECISION"
-FIRST_BYTE = {RELEASE: b"\x01", DECISION: b"\x02"}
+RELEASE, DECISION, NEW_PASSWORD = "RELEASE", "DECISION", "NEW_PASSWORD"
+FIRST_BYTE = {RELEASE: b"\x01", DECISION: b"\x02", NEW_PASSWORD: b"\x03"}
+PASSWORD_BYTES = 256
 
 
 def request_hash(host_pin: bytes, device_id: bytes, request: bytes) -> bytes:
@@ -215,6 +219,11 @@ def host_sign(key: ec.EllipticCurvePrivateKey, text: bytes) -> bytes:
 
 def approval_info(hash_: bytes) -> bytes:
     return b"alohomora approval" + hash_
+
+
+def with_password(inner_blob: bytes, password: bytes) -> bytes:
+    length = struct.pack(">H", len(password))
+    return FIRST_BYTE[NEW_PASSWORD] + inner_blob + length + password + bytes(PASSWORD_BYTES - len(password))
 
 
 def frame(message: bytes) -> bytes:
@@ -237,6 +246,8 @@ FINGERPRINT = {
 HOST_PIN, PHONE_PIN = sha256(spki(HOST)), sha256(spki(TRANSPORT))
 # Neither side can tell from the bytes that this is not a real one.
 INNER_BLOB = seeded("inner_blob", 60)
+# As somebody typed it: the host makes the canonical form.
+PASSWORD = "  Made Up  words é for 1 test "
 
 
 @dataclass(frozen=True)
@@ -264,12 +275,15 @@ class Approval:
     @property
     def payload(self) -> bytes:
         """What the phone returns: inner_blob or the nonce."""
-        return INNER_BLOB if self.kind == RELEASE else seeded(f"{self.name} nonce")
+        return seeded(f"{self.name} nonce") if self.kind == DECISION else INNER_BLOB
 
     @property
     def opened(self) -> bytes:
         """The plaintext for the fingerprint key."""
-        return FIRST_BYTE[self.kind] + self.payload + (self.hash if self.kind == DECISION else b"")
+        if self.kind == DECISION:
+            return FIRST_BYTE[DECISION] + self.payload + self.hash
+        # Setting a password opens the same as any release.
+        return FIRST_BYTE[RELEASE] + self.payload
 
     @property
     def oaep_seed(self) -> bytes:
@@ -288,12 +302,18 @@ class Approval:
         return seeded(f"{self.name} HPKE ephemeral")
 
     @property
+    def answer(self) -> bytes:
+        """The plaintext of the answer."""
+        if self.kind == NEW_PASSWORD:
+            return with_password(self.payload, PASSWORD.encode())
+        return FIRST_BYTE[self.kind] + self.payload
+
+    @property
     def sealed(self) -> bytes:
-        plaintext = FIRST_BYTE[self.kind] + self.payload
-        return hpke_seal(raw_public(self.answer_key), approval_info(self.hash), plaintext, self.ephemeral_ikm)
+        return hpke_seal(raw_public(self.answer_key), approval_info(self.hash), self.answer, self.ephemeral_ikm)
 
     def pending(self, **extra) -> Message:
-        opens = {"sealed_master" if self.kind == RELEASE else "challenge": self.opens}
+        opens = {"challenge" if self.kind == DECISION else "sealed_master": self.opens}
         return pb.Pending(
             compressed_request=deflate(self.request_bytes),
             remaining_ms=3_540_000,
@@ -343,7 +363,8 @@ def approval(name: str, requester: Message = REQUESTER, key: str = "rsa2048", **
         **action,
     )
     field = request.DESCRIPTOR.fields_by_name[request.WhichOneof("action")]
-    return Approval(name, request, answer_key, RELEASE if field.number >= 20 else DECISION, key)
+    kind = DECISION if field.number < 20 else NEW_PASSWORD if field.name == "set_backup_password" else RELEASE
+    return Approval(name, request, answer_key, kind, key)
 
 
 def chain_ending(end: int) -> Message:
@@ -382,6 +403,7 @@ SUDO = approval(
 )
 READ = approval("read", read=pb.ReadSecrets(targets=[ITEM, RENAMED]))
 CONFIRM_PAIRING = approval("confirm-pairing", confirm_pairing=pb.ConfirmPairing())
+SET_BACKUP_PASSWORD = approval("set-backup-password", set_backup_password=pb.SetBackupPassword())
 
 HOST_NONCE, PHONE_NONCE, PAIRING_SECRET = (seeded(x) for x in ("host_nonce", "phone_nonce", "pairing_secret"))
 K_PROOF = hkdf(PAIRING_SECRET, b"alohomora pairing proof key")
@@ -475,6 +497,7 @@ APPROVALS = [
     approval("rotate-master", rotate_master=pb.RotateMaster(removed_devices=["Old phone", "Older phone"])),
     approval("rekey-host", rekey_host=pb.RekeyHost()),
     CONFIRM_PAIRING,
+    SET_BACKUP_PASSWORD,
 ]
 
 
@@ -505,16 +528,18 @@ def fixtures() -> Iterator[tuple[str, Message]]:
         "pair-reveal",
         pb.HostMessage(pair_reveal=pb.PairReveal(host_nonce=HOST_NONCE, host_name="example-host")),
     )
-    trial = pb.PairTrial(
-        pending=CONFIRM_PAIRING.pending(),
-        relay_token=seeded("relay_token", 16),
-        push_id=seeded("push_id", 16),
-    )
-    yield "pair-trial", pb.HostMessage(pair_trial=trial)
+    for name, source in (("pair-trial", CONFIRM_PAIRING), ("pair-trial-of-the-first-phone", SET_BACKUP_PASSWORD)):
+        trial = pb.PairTrial(
+            pending=source.pending(),
+            relay_token=seeded("relay_token", 16),
+            push_id=seeded("push_id", 16),
+        )
+        yield name, pb.HostMessage(pair_trial=trial)
     yield "pair-complete", pb.HostMessage(pair_complete=pb.PairComplete())
 
     yield "answer-decision", answer(SUDO)
     yield "answer-release", answer(READ)
+    yield "answer-with-a-password", answer(SET_BACKUP_PASSWORD)
     yield "deny", pb.PhoneMessage(answer=pb.Answer(request_hash=SUDO.hash, deny=pb.Deny()))
     yield "deny-and-block", pb.PhoneMessage(answer=pb.Answer(request_hash=SUDO.hash, deny=pb.Deny(block=True)))
     for name, value in pb.Shown.items()[1:]:
@@ -710,6 +735,7 @@ def approval_vector(source: Approval) -> dict[str, str]:
         "signedText": signed_text(source.hash, source.opens).hex(),
         "hostSignature": source.signature.hex(),
         "returned": source.payload.hex(),
+        "answer": source.answer.hex(),
         "answerPrivateKey": source.answer_key.private_bytes_raw().hex(),
         "ephemeralIkm": source.ephemeral_ikm.hex(),
         "sealedApproval": source.sealed.hex(),
@@ -789,6 +815,121 @@ def refused_approvals() -> Iterator[dict[str, str]]:
     yield case("nonce one byte short", SUDO, sealed_for(SUDO, decision[:-1]))
     yield case("inner_blob one byte long", READ, sealed_for(READ, release + b"\x00"))
     yield case("one bit changed", SUDO, flip(SUDO.sealed, 80))
+
+    new, password = SET_BACKUP_PASSWORD, SET_BACKUP_PASSWORD.answer
+    yield case("inner_blob without a password", new, sealed_for(new, release))
+    yield case("a password for a release", READ, sealed_for(READ, password))
+    yield case("a password for a decision", SUDO, sealed_for(SUDO, password))
+    yield case("a password with the wrong first byte", new, sealed_for(new, b"\x01" + password[1:]))
+    yield case("a password one byte short", new, sealed_for(new, password[:-1]))
+    yield case("a password one byte long", new, sealed_for(new, password + b"\x00"))
+    yield case("a password with filler that is not zero", new, sealed_for(new, flip(password, 318)))
+    longer = password[:61] + struct.pack(">H", PASSWORD_BYTES + 1) + password[63:]
+    yield case("a password longer than its field", new, sealed_for(new, longer))
+    invalid = password[:63] + b"\xff" + password[64:]
+    yield case("a password that is not UTF-8", new, sealed_for(new, invalid))
+
+
+# ---- The backup password (spec 5.6) ----
+
+WHITE_SPACE = "\t\n\v\f\r \x85\xa0\u1680" + "".join(map(chr, range(0x2000, 0x200B))) + "\u2028\u2029\u202f\u205f\u3000"
+WORDS = {path.stem: path.read_text().splitlines() for path in (ROOT / "words").glob("*.txt")}
+SPACE, DIGIT, LETTER, OTHER = "space", "digit", "letter", "other"
+
+
+def canonical_password(typed: str) -> str:
+    return unicodedata.normalize("NFC", " ".join(re.split(f"[{WHITE_SPACE}]+", typed)).strip(" ").lower())
+
+
+def character_kind(character: str) -> str:
+    if character == " ":
+        return SPACE
+    if character in "0123456789":
+        return DIGIT
+    return LETTER if character in "abcdefghijklmnopqrstuvwxyz'" or ord(character) >= 0x80 else OTHER
+
+
+def password_bits(typed: str) -> int:
+    password = canonical_password(typed)
+    if any(unicodedata.category(character) == "Cc" for character in password):
+        return 0
+    runs = [(kind, "".join(run)) for kind, run in itertools.groupby(password, character_kind)]
+    letters = [run for kind, run in runs if kind == LETTER]
+    of_rows = {
+        word
+        for at in range(len(letters) - 2)
+        if any(f" {' '.join(letters[at : at + 3])} " in f" {row} " for row in WORDS["rows"])
+        for word in letters[at : at + 3]
+    }
+    # Each part once, with what it is worth.
+    worth: dict[str, int] = {}
+    for kind, run in runs:
+        if kind == DIGIT:
+            worth[run] = 2 * len(run)
+        elif kind == OTHER:
+            worth |= dict.fromkeys(run, 3)
+        elif kind == LETTER:
+            is_worthless = run in of_rows or run in WORDS["worthless"]
+            worth[run] = 0 if is_worthless else min(4 * len(run), 3 if run in WORDS["common"] else 11)
+    return sum(worth.values())
+
+
+def password_vectors() -> list[dict[str, object]]:
+    typed = [
+        "",
+        "   ",
+        "lamp",
+        "extraordinarily",
+        "ab",
+        "x",
+        # Digits are part of a birthday, whatever the length.
+        "1984",
+        "120384",
+        "12031984",
+        "31415926535897932384",
+        "lamp1984",
+        "lamp 1984",
+        "1984 1984",
+        "19 84",
+        # What is there twice counts once.
+        "lamp lamp lamp",
+        "Lamp lamp LAMP",
+        "lamp!!!!",
+        "lamp!?!?",
+        "lamp-river-cloud",
+        "lampRiverCloud",
+        "don't",
+        "password",
+        "Password1!",
+        "my lamp is on the table",
+        "one two three four five six seven",
+        "lamp one two river",
+        "lamp one two three river",
+        "lamp monday-tuesday-wednesday",
+        "a b c d e f g h",
+        # Six different words, and one less.
+        "lamp river cloud basket window pencil",
+        "lamp river cloud basket window",
+        "lamp river cloud basket window 1984",
+        "lamp river cloud basket window lamp",
+        "x7Kp9vQ2mLr4TzB8nW3s",
+        # The same password, typed in other ways.
+        "  Lamp\tRIVER\u00a0cloud\u3000basket\nwindow   pencil ",
+        "\u00c9t\u00e9",
+        "e\u0301te\u0301",
+        "\u0130",
+        "\u6751\u6c34",
+        "\U0001f600\U0001f600",
+        "lamp\u0007river",
+        "lamp\u200briver",
+    ]
+    return [{"typed": text, "canonical": canonical_password(text), "bits": password_bits(text)} for text in typed]
+
+
+def check_words() -> None:
+    """The app draws again if the rule refuses six words, which must be rare."""
+    if sum(password_bits(word) < 11 for word in WORDS["generated"]) > 5:
+        sys.exit("too many of the generated words count for less than a word")
 
 
 def frame_vectors() -> dict[str, object]:
@@ -877,6 +1018,7 @@ def write_json(path: Path, value: object) -> None:
 
 def main() -> None:
     check_rfc9180()
+    check_words()
     all_fixtures = list(fixtures())
     check_coverage(all_fixtures)
 
@@ -904,6 +1046,7 @@ def main() -> None:
     write_json(vectors / "refused-messages.json", list(refused_messages(all_fixtures)))
     write_json(vectors / "frames.json", frame_vectors())
     write_json(vectors / "pairing.json", pairing_vector())
+    write_json(vectors / "backup-password.json", password_vectors())
 
 
 if __name__ == "__main__":

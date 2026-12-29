@@ -97,6 +97,7 @@ message ApprovalRequest {
     RotateMaster rotate_master = 24;
     RekeyHost rekey_host = 25;
     ConfirmPairing confirm_pairing = 26;
+    SetBackupPassword set_backup_password = 27;
   }
 }
 
@@ -277,6 +278,12 @@ message RekeyHost {}
 
 message ConfirmPairing {}
 
+// The user chooses the host's backup password on this phone (spec 5.6). It stands in PairTrial in the place of
+// ConfirmPairing if this is the host's first phone, and comes in a request of its own if the user wants a new password.
+// The phone returns the password together with inner_blob, see Answer.sealed_approval. Whoever has the password can
+// approve everything on the host without a phone, also after this phone was removed, and the phone says so.
+message SetBackupPassword {}
+
 message Target {
   TargetKind kind = 1;
   // The label of the collection.
@@ -378,8 +385,11 @@ message Answer {
     //   info = "alohomora approval" || request_hash
     //   aad  = "" (empty)
     // The plaintext is 0x01 || inner_blob (60) for a release, so 109 bytes sealed, and 0x02 || nonce (32) for a
-    // decision, so 81 bytes sealed. The host refuses the kind that does not match the action (spec 6.5).
-    bytes sealed_approval = 2 [(rules.length) = 81, (rules.length) = 109];
+    // decision, so 81 bytes sealed. For SetBackupPassword, and only for that, it is
+    //   0x03 || inner_blob (60) || length (2, big-endian) || password || zeros, up to 319 bytes in all
+    // so 367 bytes sealed. The password is UTF-8 as it was typed, with 256 bytes at most. The host refuses the kind
+    // that does not match the action (spec 6.5), and a password that is too weak: see words/README.md.
+    bytes sealed_approval = 2 [(rules.length) = 81, (rules.length) = 109, (rules.length) = 367];
     Deny deny = 3;
   }
 }
@@ -409,7 +419,8 @@ message PairCommit {
   bytes commitment = 1 [(rules.length) = 32];
 }
 
-// Step 2, phone to host.
+// Step 2, phone to host. A phone that lost its connection may connect again while the window is open. It gets the same
+// PairCommit, sends exactly these bytes again, and gets the same PairReveal, and PairTrial if it was sent before.
 message PairRequest {
   // A serialised Registration. It is bytes because the proof and the code cover its hash.
   bytes registration = 1;
@@ -438,7 +449,8 @@ message PairReveal {
   string host_name = 2;
 }
 
-// Step 6, host to phone. The phone answers `pending`, a ConfirmPairing request, with an Answer.
+// Step 6, host to phone. The phone answers `pending`, a request with ConfirmPairing or SetBackupPassword, with an
+// Answer.
 message PairTrial {
   Pending pending = 1;
   bytes relay_token = 2 [(rules.length) = 16];
