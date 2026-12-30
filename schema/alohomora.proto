@@ -377,6 +377,8 @@ enum Outcome {
   EXPIRED = 3;
   CANCELLED = 4;
   REFUSED = 5;
+  // The host could not carry out what was approved, for example because storing it failed.
+  FAILED = 6;
 }
 
 // Phone to host.
