@@ -579,7 +579,6 @@ def fixtures() -> Iterator[tuple[str, Message]]:
     yield "answer-release", answer(READ)
     yield "answer-with-a-password", answer(SET_BACKUP_PASSWORD)
     yield "deny", pb.PhoneMessage(answer=pb.Answer(request_hash=SUDO.hash, deny=pb.Deny()))
-    yield "deny-and-block", pb.PhoneMessage(answer=pb.Answer(request_hash=SUDO.hash, deny=pb.Deny(block=True)))
     for name, value in pb.Shown.items()[1:]:
         yield f"received-{name.lower().replace('_', '-')}", received(value)
     pair_request = pb.PairRequest(registration=REGISTRATION_BYTES, phone_nonce=PHONE_NONCE, proof=PROOF)

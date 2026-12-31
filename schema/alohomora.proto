@@ -391,6 +391,8 @@ enum Shown {
   SHOWN_UNSPECIFIED = 0;
   NOTIFIED = 1;
   ON_SCREEN = 2;
+  // The request is in the app, without a notification: they are switched off in Android, or the user silenced this
+  // phone for a while.
   NOTIFICATIONS_OFF = 3;
 }
 
@@ -421,8 +423,9 @@ message Answer {
 }
 
 message Deny {
-  // Refuse this user's requests for 10 minutes.
-  bool block = 1;
+  // Asked the host to refuse this user's requests for a while. Silencing is now the app's own matter.
+  reserved 1;
+  reserved "block";
 }
 
 // ---- Pairing (spec 7) ----
