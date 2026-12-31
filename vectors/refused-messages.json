@@ -2490,12 +2490,6 @@
     "reason": "UNKNOWN_FIELD"
   },
   {
-    "name": "PhoneMessage.answer.deny with block twice",
-    "type": "PhoneMessage",
-    "compressed": "e3d2e052604f9d5263dd7f84cffe4577aef6f4c9411a3dd9716eee4b7ab679cc55cc704f499562e160e4600400",
-    "reason": "DUPLICATE"
-  },
-  {
     "name": "PhoneMessage with received twice",
     "type": "PhoneMessage",
     "compressed": "1352e152604f9d5263dd7f84cffe4577aef6f4c9411a3dd9716eee4b7ab679cc55cc704f49156014224a1500",
@@ -2674,6 +2668,12 @@
     "type": "PhoneMessage",
     "compressed": "5362e562fe307f0600",
     "reason": "MALFORMED"
+  },
+  {
+    "name": "PhoneMessage.answer.deny with the retired block",
+    "type": "PhoneMessage",
+    "compressed": "e352e352604f9d5263dd7f84cffe4577aef6f4c9411a3dd9716eee4b7ab679cc55cc704f499562e2600400",
+    "reason": "UNKNOWN_FIELD"
   },
   {
     "name": "Registration cut short",
