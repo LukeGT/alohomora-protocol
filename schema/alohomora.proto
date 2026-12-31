@@ -391,8 +391,8 @@ enum Shown {
   SHOWN_UNSPECIFIED = 0;
   NOTIFIED = 1;
   ON_SCREEN = 2;
-  // The request is in the app, without a notification: they are switched off in Android, or the user silenced this
-  // phone for a while.
+  // The request is in the app, without a notification: they are switched off in Android, or this phone is
+  // silenced for this host, which the user chose for 10 minutes.
   NOTIFICATIONS_OFF = 3;
 }
 

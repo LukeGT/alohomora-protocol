@@ -2670,6 +2670,12 @@
     "reason": "MALFORMED"
   },
   {
+    "name": "PhoneMessage.answer.deny with the retired block",
+    "type": "PhoneMessage",
+    "compressed": "e352e352604f9d5263dd7f84cffe4577aef6f4c9411a3dd9716eee4b7ab679cc55cc704f499562e2600400",
+    "reason": "UNKNOWN_FIELD"
+  },
+  {
     "name": "Registration cut short",
     "type": "Registration",
     "compressed": "e3e275ad48cc2dc8495528c8c8cf4b15e287717df3535273140ca584532102ba699945a94989c5a9ba99294a7c25458979c505f945250a39a98969c8fca2fcfc122d81b4ccbcf4d4a282a2cc3c880a5411a01a00",

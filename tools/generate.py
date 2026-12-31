@@ -669,6 +669,13 @@ def refused_messages(all_fixtures: list[tuple[str, Message]]) -> Iterator[dict[s
                     "compressed": deflate(encoded).hex(),
                     "reason": reason,
                 }
+    denial = pb.PhoneMessage(answer=pb.Answer(request_hash=SUDO.hash, deny=pb.Deny()))
+    yield {
+        "name": "PhoneMessage.answer.deny with the retired block",
+        "type": "PhoneMessage",
+        "compressed": deflate(encode_with(denial, denial.answer.deny, b"\x08\x01", None)).hex(),
+        "reason": "UNKNOWN_FIELD",
+    }
     yield {
         "name": "Registration cut short",
         "type": "Registration",
