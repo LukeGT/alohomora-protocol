@@ -70,8 +70,10 @@ message PhoneMessage {
 
 // ---- Requests (spec 6.1) ----
 
-// Travels as `request_bytes`, inside Pending.compressed_request. Nothing secret may be added to it: it is compressed
-// (spec 6.11).
+// Travels as `request_bytes`, inside Pending.compressed_request. It is compressed, so nothing secret may be added to it
+// that whoever chooses other text in it could not read anyway (spec 6.11). The values in preserved_environment can be
+// secret. The risk is small: whoever can choose text in such a request normally runs as the same user and can read them
+// anyway, and each guess costs a prompt.
 //
 //   request_hash = H("alohomora request" || host_pin || device_id || request_bytes)
 message ApprovalRequest {
@@ -189,7 +191,10 @@ message Sudo {
   Operation operation = 10;
   // The daemon's reading of argv.
   optional string target_group = 11 [(rules.max_bytes) = 256];
-  // The variables that --preserve-env keeps, with their values from sudo's own environment.
+  // The requester's variables that the command gets, with their values from sudo's own environment: those that
+  // --preserve-env or sudo's settings (env_keep) name, SUDO_PS1, PS1, PS2, and PATH if secure_path is not set. Others
+  // that sudo keeps by default, such as DISPLAY, are not listed. PS1 is left out if SUDO_PS1 replaces it. Empty if the
+  // operation is unknown.
   repeated Variable preserved_environment = 12 [(rules.max_count) = 64];
   // The file that resolved_command leads to, if that is another. If resolved_command is one of changeable_files, this is
   // only where it leads now, and the phone says that it is not verified.
@@ -490,15 +495,17 @@ message PairTrial {
 // Step 8, host to phone.
 message PairComplete {}
 
-// Phone to host, at any step before PairComplete: the user has cancelled, the phone refuses what the host sent, or it
-// cannot pair, for example because it cannot protect its keys. Nothing follows it, and the phone closes the connection.
-// A phone that is offline or whose user only leaves the app sends nothing, and the attempt goes on.
+// Phone to host, at any step before PairComplete: the user has cancelled, the time has run out on the phone, the phone
+// refuses what the host sent, or it cannot go on, for example because its new keys are gone. After its Answer the phone
+// does not send it for a refusal, since it still wants to know whether it was stored. Nothing follows it, and the phone
+// closes the connection. A phone that is offline or whose user only leaves the app sends nothing, and the attempt goes on.
 //
 // Only the phone that holds the attempt can end it: the one whose valid PairRequest the host took, known by its TLS
 // key, also if it has connected again and not yet repeated its PairRequest. The attempt is then over for good, as after
 // a wrong code: the window is closed, and the next attempt needs a new QR code.
 //   - From any other phone in the window, also while none holds the attempt yet, the host only closes that connection.
-//     So somebody who has the link, and nothing else, cannot end anything.
+//     So nobody can end another phone's attempt. Whoever has the link can still be the first to send a valid
+//     PairRequest, and then holds the attempt and can cancel it.
 //   - Once the host has begun to store the pairing, it ignores this, and still sends PairComplete, or Settled with
 //     FAILED. So after its Answer the phone does not claim that nothing was paired.
 //   - On the connection of a phone that is already paired it has no place, and is refused as any such message.
