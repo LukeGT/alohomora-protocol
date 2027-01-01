@@ -70,8 +70,10 @@ message PhoneMessage {
 
 // ---- Requests (spec 6.1) ----
 
-// Travels as `request_bytes`, inside Pending.compressed_request. Nothing secret may be added to it: it is compressed
-// (spec 6.11).
+// Travels as `request_bytes`, inside Pending.compressed_request. It is compressed, so nothing secret may be added to it
+// that whoever chooses other text in it could not read anyway (spec 6.11). The values in preserved_environment can be
+// secret. The risk is small: whoever can choose text in such a request normally runs as the same user and can read them
+// anyway, and each guess costs a prompt.
 //
 //   request_hash = H("alohomora request" || host_pin || device_id || request_bytes)
 message ApprovalRequest {
@@ -189,7 +191,10 @@ message Sudo {
   Operation operation = 10;
   // The daemon's reading of argv.
   optional string target_group = 11 [(rules.max_bytes) = 256];
-  // The variables that --preserve-env keeps, with their values from sudo's own environment.
+  // The requester's variables that the command gets, with their values from sudo's own environment: those that
+  // --preserve-env or sudo's settings (env_keep) name, SUDO_PS1, PS1, PS2, and PATH if secure_path is not set. Others
+  // that sudo keeps by default, such as DISPLAY, are not listed. PS1 is left out if SUDO_PS1 replaces it. Empty if the
+  // operation is unknown.
   repeated Variable preserved_environment = 12 [(rules.max_count) = 64];
   // The file that resolved_command leads to, if that is another. If resolved_command is one of changeable_files, this is
   // only where it leads now, and the phone says that it is not verified.
