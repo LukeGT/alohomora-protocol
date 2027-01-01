@@ -584,6 +584,7 @@ def fixtures() -> Iterator[tuple[str, Message]]:
     pair_request = pb.PairRequest(registration=REGISTRATION_BYTES, phone_nonce=PHONE_NONCE, proof=PROOF)
     yield "pair-request", pb.PhoneMessage(pair_request=pair_request)
     yield "phone-hello", pb.PhoneMessage(phone_hello=pb.PhoneHello(firebase_id="example-firebase-id"))
+    yield "pair-cancel", pb.PhoneMessage(pair_cancel=pb.PairCancel())
 
 
 # ---- Messages that must be refused ----

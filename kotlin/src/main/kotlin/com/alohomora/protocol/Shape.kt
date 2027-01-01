@@ -116,7 +116,10 @@ internal val HOST_MESSAGE =
     )
 
 internal val PHONE_MESSAGE =
-    Shape(oneof = 1..4, messages = mapOf(1 to ANSWER, 2 to NO_RULES, 3 to NO_RULES, 4 to ONE_TEXT))
+    Shape(
+        oneof = 1..5,
+        messages = mapOf(1 to ANSWER, 2 to NO_RULES, 3 to NO_RULES, 4 to ONE_TEXT, 5 to NO_RULES),
+    )
 
 internal val REGISTRATION = Shape(repeated = setOf(4, 5), texts = setOf(1, 2, 3))
 

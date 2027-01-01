@@ -64,6 +64,7 @@ message PhoneMessage {
     Received received = 2;
     PairRequest pair_request = 3;
     PhoneHello phone_hello = 4;
+    PairCancel pair_cancel = 5;
   }
 }
 
@@ -488,3 +489,17 @@ message PairTrial {
 
 // Step 8, host to phone.
 message PairComplete {}
+
+// Phone to host, at any step before PairComplete: the user has cancelled, the phone refuses what the host sent, or it
+// cannot pair, for example because it cannot protect its keys. Nothing follows it, and the phone closes the connection.
+// A phone that is offline or whose user only leaves the app sends nothing, and the attempt goes on.
+//
+// Only the phone that holds the attempt can end it: the one whose valid PairRequest the host took, known by its TLS
+// key, also if it has connected again and not yet repeated its PairRequest. The attempt is then over for good, as after
+// a wrong code: the window is closed, and the next attempt needs a new QR code.
+//   - From any other phone in the window, also while none holds the attempt yet, the host only closes that connection.
+//     So somebody who has the link, and nothing else, cannot end anything.
+//   - Once the host has begun to store the pairing, it ignores this, and still sends PairComplete, or Settled with
+//     FAILED. So after its Answer the phone does not claim that nothing was paired.
+//   - On the connection of a phone that is already paired it has no place, and is refused as any such message.
+message PairCancel {}
