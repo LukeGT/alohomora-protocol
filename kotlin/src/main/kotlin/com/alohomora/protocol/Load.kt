@@ -151,11 +151,12 @@ private fun HostMessage.check() {
 
 private fun PhoneMessage.check() {
     knownFieldsOnly()
-    required(answer ?: received ?: pair_request ?: phone_hello, "PhoneMessage.body")
+    required(answer ?: received ?: pair_request ?: phone_hello ?: pair_cancel, "PhoneMessage.body")
     answer?.check()
     received?.check()
     pair_request?.check()
     phone_hello?.knownFieldsOnly()
+    pair_cancel?.knownFieldsOnly()
 }
 
 private fun ApprovalRequest.check() {

@@ -2640,9 +2640,9 @@
     "reason": "DUPLICATE"
   },
   {
-    "name": "PhoneMessage with phone_hello and answer",
+    "name": "PhoneMessage with phone_hello and pair_cancel",
     "type": "PhoneMessage",
-    "compressed": "5312e5124ead48cc2dc849d54dcb2c4a4d4a2c4ed5cd4ce1620000",
+    "compressed": "5312e5124ead48cc2dc849d54dcb2c4a4d4a2c4ed5cd4cd1620000",
     "reason": "DUPLICATE"
   },
   {
@@ -2668,6 +2668,30 @@
     "type": "PhoneMessage",
     "compressed": "5362e562fe307f0600",
     "reason": "MALFORMED"
+  },
+  {
+    "name": "PhoneMessage with pair_cancel twice",
+    "type": "PhoneMessage",
+    "compressed": "d362d0620000",
+    "reason": "DUPLICATE"
+  },
+  {
+    "name": "PhoneMessage with pair_cancel and answer",
+    "type": "PhoneMessage",
+    "compressed": "d362e0620000",
+    "reason": "DUPLICATE"
+  },
+  {
+    "name": "PhoneMessage.pair_cancel with unknown field",
+    "type": "PhoneMessage",
+    "compressed": "d362fe51cf0800",
+    "reason": "UNKNOWN_FIELD"
+  },
+  {
+    "name": "PhoneMessage.pair_cancel with unknown group",
+    "type": "PhoneMessage",
+    "compressed": "d362f95dffa71e00",
+    "reason": "UNKNOWN_FIELD"
   },
   {
     "name": "PhoneMessage.answer.deny with the retired block",
