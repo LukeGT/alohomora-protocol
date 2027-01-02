@@ -1,12 +1,10 @@
 # Alohomora protocol
 
 The messages that an Alohomora host and phone exchange, as one schema with test vectors.
-The host daemon (Rust, GPL-3.0) and the Android app (Kotlin, Apache-2.0) both build from it, and neither can change the protocol alone.
+The host daemon ([`alohomora-service`](https://github.com/LukeGT/alohomora-service), Rust, GPL-3.0) and the Android app ([`alohomora-app`](https://github.com/LukeGT/alohomora-app), Kotlin, Apache-2.0) both build from it, and neither can change the protocol alone.
+The relay ([`alohomora-web-service`](https://github.com/LukeGT/alohomora-web-service), Apache-2.0) carries these messages inside end-to-end TLS 1.3 and defines its own outer framing.
 
-**Status: draft.**
-Nothing here is frozen: the prototypes that come first can still change the messages.
-The source of truth is the approved protocol specification, which this repository follows.
-What it leaves open and the schema had to fill in is marked `DRAFT` in the schema.
+See [`SECURITY.md`](SECURITY.md) for the protocol threat model and vulnerability reporting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) for contribution guidelines.
 
 ## What is here
 
