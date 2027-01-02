@@ -374,6 +374,9 @@ message Settled {
   Outcome outcome = 2;
   // The name of the device that answered.
   string answered_by = 3;
+  // Whether that is another device than this phone, or the backup password on the host. False for this phone's own
+  // answer, and if nobody answered. Two devices can have the same name, so the phone does not compare names.
+  bool by_another_device = 4;
 }
 
 enum Outcome {
@@ -385,6 +388,9 @@ enum Outcome {
   REFUSED = 5;
   // The host could not carry out what was approved, for example because storing it failed.
   FAILED = 6;
+  // Somebody chose on the host to type a password instead. That ends the request, before any password was typed, and
+  // says nothing of whether one was right.
+  PASSWORD_CHOSEN = 7;
 }
 
 // Phone to host.

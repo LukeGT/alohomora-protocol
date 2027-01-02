@@ -547,8 +547,12 @@ def received(shown: int) -> Message:
     return pb.PhoneMessage(received=pb.Received(request_hash=SUDO.hash, shown=shown))
 
 
-def settled(outcome: int) -> Message:
-    return pb.HostMessage(settled=pb.Settled(request_hash=SUDO.hash, outcome=outcome, answered_by="Example phone"))
+def settled(outcome: int, answered_by: str = "Example phone", *, by_another_device: bool = False) -> Message:
+    return pb.HostMessage(
+        settled=pb.Settled(
+            request_hash=SUDO.hash, outcome=outcome, answered_by=answered_by, by_another_device=by_another_device
+        )
+    )
 
 
 def fixtures() -> Iterator[tuple[str, Message]]:
@@ -559,7 +563,8 @@ def fixtures() -> Iterator[tuple[str, Message]]:
     yield "pending-decision", pb.HostMessage(pending=SUDO.pending())
     yield "pending-release", pb.HostMessage(pending=READ.pending(remind=True))
     for name, value in pb.Outcome.items()[1:]:
-        yield f"settled-{name.lower()}", settled(value)
+        yield f"settled-{name.lower().replace('_', '-')}", settled(value, "" if value == pb.PASSWORD_CHOSEN else "Example phone")
+    yield "settled-by-another-device", settled(pb.APPROVED, by_another_device=True)
     yield "all-pending-sent", pb.HostMessage(all_pending_sent=pb.AllPendingSent())
     yield "pair-commit", pb.HostMessage(pair_commit=pb.PairCommit(commitment=COMMITMENT))
     yield (

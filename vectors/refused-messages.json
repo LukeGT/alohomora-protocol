@@ -2004,6 +2004,12 @@
     "reason": "MALFORMED"
   },
   {
+    "name": "HostMessage.settled with by_another_device twice",
+    "type": "HostMessage",
+    "compressed": "1332e752604f9d5263dd7f84cffe4577aef6f4c9411a3dd9716eee4b7ab679cc55cc704f49156094e275ad48cc2dc8495528c8c8cf4b556054600400",
+    "reason": "DUPLICATE"
+  },
+  {
     "name": "HostMessage with all_pending_sent twice",
     "type": "HostMessage",
     "compressed": "b362b0620000",
