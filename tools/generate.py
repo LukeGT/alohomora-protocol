@@ -563,7 +563,10 @@ def fixtures() -> Iterator[tuple[str, Message]]:
     yield "pending-decision", pb.HostMessage(pending=SUDO.pending())
     yield "pending-release", pb.HostMessage(pending=READ.pending(remind=True))
     for name, value in pb.Outcome.items()[1:]:
-        yield f"settled-{name.lower().replace('_', '-')}", settled(value, "" if value == pb.PASSWORD_CHOSEN else "Example phone")
+        yield (
+            f"settled-{name.lower().replace('_', '-')}",
+            settled(value, "" if value == pb.PASSWORD_CHOSEN else "Example phone"),
+        )
     yield "settled-by-another-device", settled(pb.APPROVED, by_another_device=True)
     yield "all-pending-sent", pb.HostMessage(all_pending_sent=pb.AllPendingSent())
     yield "pair-commit", pb.HostMessage(pair_commit=pb.PairCommit(commitment=COMMITMENT))
